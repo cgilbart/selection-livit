@@ -1602,11 +1602,13 @@ async function abrirCandidato(id){
   // Link de registro
   const linkBox=document.getElementById('m-link-registro-box');
   const linkEl=document.getElementById('m-link-registro-url');
-  if(c.magic_token){
-    const url=`https://selection.livit.design/registro?token=${c.magic_token}`;
-    linkEl.href=url;linkEl.textContent=url;
-    linkBox.style.display='block';
-  } else {linkBox.style.display='none';}
+  if(linkBox&&linkEl){
+    if(c.magic_token){
+      const url=`https://selection.livit.design/registro?token=${c.magic_token}`;
+      linkEl.href=url;linkEl.textContent=url;
+      linkBox.style.display='block';
+    } else {linkBox.style.display='none';}
+  }
 
   // CV
   renderCV(c);
