@@ -162,8 +162,6 @@ td{padding:13px 16px;font-size:12px}
 .b-oferta .badge-dot{background:var(--green);box-shadow:0 0 6px rgba(74,200,130,.6)}
 .b-descartado{background:rgba(255,82,82,.08);color:var(--red);border:1px solid rgba(255,82,82,.2)}
 .b-descartado .badge-dot{background:var(--red)}
-.b-apto_no_incorporado{background:rgba(32,201,201,.1);color:#20C9C9;border:1px solid rgba(32,201,201,.2)}
-.b-apto_no_incorporado .badge-dot{background:#20C9C9}
 
 /* DISC mini */
 .disc-mini{display:flex;gap:4px;align-items:center}
@@ -218,32 +216,35 @@ td{padding:13px 16px;font-size:12px}
   box-shadow:0 4px 14px rgba(230,0,126,.28);transition:all .18s;
 }
 .save-btn:hover{filter:brightness(1.05);box-shadow:0 8px 22px rgba(230,0,126,.4)}
-.reinvitar-btn{
-  width:100%;padding:9px;
-  background:var(--glass);color:var(--muted);
-  border:1px solid var(--border2);border-radius:10px;
-  font-family:var(--font);font-size:11px;font-weight:700;
-  cursor:pointer;margin-top:8px;letter-spacing:.3px;transition:all .15s;
+
+/* LINK REGISTRO */
+.link-registro-box{
+  margin-top:12px;
+  padding:10px 12px;
+  background:rgba(90,170,232,.06);
+  border:1px solid rgba(90,170,232,.18);
+  border-radius:10px;
 }
-.reinvitar-btn:hover{background:rgba(255,255,255,.08);color:var(--cream)}
-.danger-btn{
-  width:100%;padding:9px;
-  background:rgba(255,82,82,.07);color:var(--red);
-  border:1px solid rgba(255,82,82,.18);border-radius:10px;
-  font-family:var(--font);font-size:11px;font-weight:700;
-  cursor:pointer;margin-top:8px;letter-spacing:.3px;transition:all .15s;
+.link-registro-label{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(90,170,232,.7);margin-bottom:6px}
+.link-registro-url{
+  font-size:10px;font-weight:600;color:var(--muted);
+  word-break:break-all;line-height:1.5;margin-bottom:8px;
 }
-.danger-btn:hover{background:rgba(255,82,82,.16);border-color:rgba(255,82,82,.35)}
+.link-registro-url a{color:var(--blue);text-decoration:none}
+.link-registro-url a:hover{opacity:.8}
+.copiar-link-btn{
+  width:100%;padding:7px;
+  background:rgba(90,170,232,.12);color:var(--blue);
+  border:1px solid rgba(90,170,232,.2);border-radius:8px;
+  font-family:var(--font);font-size:11px;font-weight:700;
+  cursor:pointer;letter-spacing:.3px;transition:all .15s;
+}
+.copiar-link-btn:hover{background:rgba(90,170,232,.2)}
 
 /* HISTORIAL */
 .historial-item{padding:8px 0;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--muted)}
 .historial-item:last-child{border-bottom:none}
 .historial-fecha{color:var(--muted2);font-size:10px;margin-top:2px;font-weight:500}
-.historial-nota{font-size:10px;color:var(--muted2);font-weight:500;margin-top:2px;font-style:italic}
-
-/* AJUSTES ESTADOS */
-.estado-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
-.estado-row:last-child{border-bottom:none}
 
 /* EMPTY / LOADING */
 .empty-state{text-align:center;padding:60px 20px;color:var(--muted2)}
@@ -351,30 +352,6 @@ td{padding:13px 16px;font-size:12px}
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
-<div id="login-screen" style="display:flex;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;flex-direction:column;background:var(--bg);">
-  <div style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;">
-    <div class="bg-orb bg-orb1"></div>
-    <div class="bg-orb bg-orb2"></div>
-  </div>
-  <div style="position:relative;z-index:1;text-align:center;margin-bottom:36px;">
-    <div style="font-family:var(--serif);font-size:40px;color:var(--cream);letter-spacing:-.3px;line-height:1;">Livit</div>
-    <div style="font-size:9px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:var(--pink);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:7px;">
-      <span style="display:inline-block;width:18px;height:1px;background:rgba(230,0,126,.4)"></span>
-      Selección
-      <span style="display:inline-block;width:18px;height:1px;background:rgba(230,0,126,.4)"></span>
-    </div>
-  </div>
-  <div style="position:relative;z-index:1;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:32px 28px;width:340px;display:flex;flex-direction:column;gap:14px;box-shadow:0 32px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09);">
-    <input id="login-email" type="email" placeholder="correo@livit.design" class="form-input" style="background:var(--surface2)">
-    <input id="login-password" type="password" placeholder="Contraseña" class="form-input" style="background:var(--surface2)" onkeydown="if(event.key==='Enter')doLogin()">
-    <div id="login-error" style="color:#f87171;font-size:11px;display:none;font-weight:600;margin-top:-4px;"></div>
-    <button onclick="doLogin()" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px 16px;margin-top:2px;">Entrar</button>
-  </div>
-</div>
-
-<div id="main-app" style="display:none;">
-
 <div class="bg-ambient">
   <div class="bg-orb bg-orb1"></div>
   <div class="bg-orb bg-orb2"></div>
@@ -390,7 +367,7 @@ td{padding:13px 16px;font-size:12px}
   <div style="display:flex;align-items:center;gap:16px">
     <div class="live-lbl"><div class="live-dot"></div><span id="live-count">0 candidatos activos</span></div>
     <div class="hdr-r">
-      <div class="own-av" id="user-av" style="cursor:pointer" onclick="doLogout()" title="Cerrar sesión">L</div>
+      <div class="own-av">L</div>
     </div>
   </div>
 </header>
@@ -485,7 +462,6 @@ td{padding:13px 16px;font-size:12px}
           <option value="prueba_entregada">Prueba entregada</option>
           <option value="entrevista_tecnica">Entrevista técnica</option>
           <option value="oferta">Oferta</option>
-          <option value="apto_no_incorporado">Apto, no incorporado</option>
         </select>
         <select class="filter-select" id="filter-vacante" onchange="filtrar()">
           <option value="">Todas las vacantes</option>
@@ -501,10 +477,11 @@ td{padding:13px 16px;font-size:12px}
               <th>Estado</th>
               <th>DISC</th>
               <th>Entrada</th>
+              <th>Accesos</th>
             </tr>
           </thead>
           <tbody id="tabla-candidatos">
-            <tr><td colspan="5" class="loading">Cargando candidatos...</td></tr>
+            <tr><td colspan="6" class="loading">Cargando candidatos...</td></tr>
           </tbody>
         </table>
       </div>
@@ -585,18 +562,6 @@ td{padding:13px 16px;font-size:12px}
         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         Los candidatos archivados no aparecen en la lista principal. Puedes recuperarlos y asignarlos a cualquier vacante.
       </div>
-      <div class="filters-bar" style="margin-bottom:16px">
-        <div class="search-wrap">
-          <svg class="search-icon" width="13" height="13" fill="none" stroke="#F8EEE7" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input class="search-input" type="text" placeholder="Buscar por nombre o email..." oninput="filtrarArchivo()" id="search-archivo">
-        </div>
-        <select class="filter-select" id="filter-archivo-vacante" onchange="filtrarArchivo()">
-          <option value="">Todas las vacantes</option>
-        </select>
-        <select class="filter-select" id="filter-archivo-categoria" onchange="filtrarArchivo()">
-          <option value="">Todas las categorías</option>
-        </select>
-      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -615,19 +580,6 @@ td{padding:13px 16px;font-size:12px}
         <div>
           <div class="page-title">Ajustes</div>
           <div class="page-subtitle">Configuración de la plataforma</div>
-        </div>
-      </div>
-
-      <div class="ajustes-section">
-        <div class="ajustes-title">Estados del proceso</div>
-        <div class="ajustes-sub">Personaliza los nombres de cada etapa. El código interno no cambia — solo la etiqueta visible.</div>
-        <div id="lista-estados">
-          <div class="loading" style="padding:20px">Cargando estados...</div>
-        </div>
-        <div class="add-cat-form" style="margin-top:16px">
-          <input type="text" id="nuevo-estado-codigo" class="form-input" placeholder="Código interno (ej. entrevista_rrhh)" style="flex:1.5;text-transform:lowercase" oninput="this.value=this.value.toLowerCase().replace(/\s+/g,'_')">
-          <input type="text" id="nuevo-estado-etiqueta" class="form-input" placeholder="Etiqueta visible (ej. Entrevista RRHH)" style="flex:2">
-          <button class="btn btn-primary" onclick="crearEstado()" style="flex-shrink:0">Añadir</button>
         </div>
       </div>
 
@@ -711,6 +663,14 @@ td{padding:13px 16px;font-size:12px}
         <span style="opacity:.4">Sin completar</span>
       </div>
       <div class="disc-bars" id="m-disc-bars"></div>
+      <div id="m-disc-informe" style="display:none;margin-top:10px">
+        <a id="m-disc-informe-link" href="#" target="_blank" class="cv-exists" style="text-decoration:none;margin-top:0">
+          <div class="cv-exists-name">📊 <span>Informe DISC completo</span></div>
+          <div class="cv-exists-actions">
+            <span class="cv-action-btn cv-btn-dl">Descargar</span>
+          </div>
+        </a>
+      </div>
     </div>
 
     <hr class="divider">
@@ -753,7 +713,6 @@ td{padding:13px 16px;font-size:12px}
         <option value="prueba_entregada">Prueba entregada</option>
         <option value="entrevista_tecnica">Entrevista técnica</option>
         <option value="oferta">Oferta</option>
-        <option value="apto_no_incorporado">Apto, no incorporado</option>
         <option value="descartado">Descartado</option>
       </select>
     </div>
@@ -771,8 +730,13 @@ td{padding:13px 16px;font-size:12px}
     </div>
 
     <button class="save-btn" onclick="guardar()">Guardar cambios</button>
-    <button class="reinvitar-btn" onclick="toast_msg('Función disponible próximamente')">📧 Reenviar invitación</button>
-    <button class="danger-btn" onclick="eliminarCandidato(actual?.id,actual?.nombre)">🗑 Eliminar candidato</button>
+
+    <!-- LINK DE REGISTRO / DISC -->
+    <div class="link-registro-box" id="m-link-registro-box" style="display:none">
+      <div class="link-registro-label">🔗 Link de registro del candidato</div>
+      <div class="link-registro-url"><a id="m-link-registro-url" href="#" target="_blank">—</a></div>
+      <button class="copiar-link-btn" onclick="copiarLinkRegistro()">📋 Copiar link</button>
+    </div>
 
     <hr class="divider">
 
@@ -815,7 +779,6 @@ td{padding:13px 16px;font-size:12px}
       </select>
     </div>
     <button class="save-btn" onclick="recuperarCandidato()">↩ Recuperar candidato</button>
-    <button class="danger-btn" onclick="eliminarCandidato(actualArchivado?.id,actualArchivado?.nombre,'archivado')">🗑 Eliminar candidato</button>
   </div>
 </div>
 
@@ -852,34 +815,19 @@ td{padding:13px 16px;font-size:12px}
 <div class="modal-overlay" id="modal-vacante">
   <div class="modal-panel">
     <div class="modal-header">
-      <div class="modal-name" id="modal-vacante-title">Nueva vacante</div>
+      <div class="modal-name">Nueva vacante</div>
       <button class="modal-close" onclick="closeModal('modal-vacante')">✕</button>
     </div>
-    <div class="form-field" id="v-categoria-field">
+    <div class="form-field">
       <label class="form-lbl">Categoría *</label>
       <select id="v-categoria" class="modal-select" style="margin-top:0" onchange="actualizarCodigoPreview()">
         <option value="">Selecciona una categoría...</option>
       </select>
       <div class="codigo-preview" id="codigo-preview"></div>
     </div>
-    <div class="form-field" id="v-codigo-field" style="display:none">
-      <label class="form-lbl">Categoría</label>
-      <select id="v-categoria-edit" class="modal-select" style="margin-top:0;margin-bottom:10px">
-        <option value="">Sin categoría</option>
-      </select>
-      <label class="form-lbl">Código de vacante</label>
-      <input type="text" id="v-codigo" class="form-input" placeholder="Ej: DESIGN-001" style="margin-top:0">
-    </div>
     <div class="form-field">
       <label class="form-lbl">Título del puesto *</label>
       <input type="text" id="v-titulo" class="form-input" placeholder="Product Designer">
-    </div>
-    <div class="form-field" id="v-estado-field" style="display:none">
-      <label class="form-lbl">Estado</label>
-      <select id="v-estado" class="modal-select" style="margin-top:0">
-        <option value="abierta">Abierta</option>
-        <option value="cerrada">Cerrada</option>
-      </select>
     </div>
     <div class="form-field">
       <label class="form-lbl">Descripción</label>
@@ -889,7 +837,7 @@ td{padding:13px 16px;font-size:12px}
       <label class="form-lbl">Perfil DISC ideal</label>
       <textarea id="v-disc" class="modal-textarea" style="min-height:60px" placeholder="Ej: buscamos perfil SC o IC, con C por encima de 60..."></textarea>
     </div>
-    <button class="save-btn" id="v-save-btn" onclick="submitVacante()">Crear vacante</button>
+    <button class="save-btn" onclick="crearVacante()">Crear vacante</button>
   </div>
 </div>
 
@@ -914,8 +862,17 @@ td{padding:13px 16px;font-size:12px}
         <option value="">Sin vacante específica</option>
       </select>
     </div>
+    <!-- Selector tipo -->
     <div class="form-field">
-      <label class="form-lbl">Archivo PDF *</label>
+      <label class="form-lbl">Tipo de prueba</label>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button type="button" id="p-tipo-pdf-btn" onclick="setPruebaTipo('pdf')" class="btn" style="flex:1;background:rgba(230,0,126,.12);color:var(--pink);border:1px solid rgba(230,0,126,.3)">📄 PDF</button>
+        <button type="button" id="p-tipo-link-btn" onclick="setPruebaTipo('link')" class="btn" style="flex:1;background:var(--glass);color:var(--muted);border:1px solid var(--border2)">🔗 Link</button>
+      </div>
+    </div>
+    <!-- PDF -->
+    <div class="form-field" id="p-seccion-pdf">
+      <label class="form-lbl">Archivo PDF</label>
       <div class="cv-drop" id="p-drop-zone" onclick="document.getElementById('p-file-input').click()" ondragover="event.preventDefault();this.classList.add('dragging')" ondragleave="this.classList.remove('dragging')" ondrop="pDrop(event)">
         <div class="cv-drop-icon">📋</div>
         <div class="cv-drop-label" id="p-drop-label">Subir PDF de la prueba</div>
@@ -927,21 +884,27 @@ td{padding:13px 16px;font-size:12px}
         <div class="cv-uploading-bar"><div class="cv-uploading-fill"></div></div>
       </div>
     </div>
+    <!-- Link externo -->
+    <div class="form-field" id="p-seccion-link" style="display:none">
+      <label class="form-lbl">URL de la prueba *</label>
+      <input type="url" id="p-link-url" class="form-input" placeholder="https://docs.google.com/..." oninput="pLinkCambia()">
+    </div>
     <button class="save-btn" id="p-save-btn" onclick="crearPrueba()" style="opacity:.4;pointer-events:none">Guardar prueba</button>
   </div>
 </div>
-
-</div><!-- /main-app -->
 
 <div class="toast" id="toast"></div>
 
 <script>
 const SUPABASE_URL='https://tdotlurmytvcdgmlmecc.supabase.co';
-const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkb3RsdXJteXR2Y2RnbWxtZWNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1MjAyOTMsImV4cCI6MjEwMjA5NjI5M30.GWMQV3Oz0X5oEe_-inidTAg1VBgHbQD6r23ckZXMCc4';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkb3RsdXJteXR2Y2RnbWxtZWNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjM2MzI3MjYsImV4cCI6MjAzOTIwODcyNn0.FNm2NMq3_fHEHnicrYRBF9b0EzR29dExcv3s0wnbN5w';
 const {createClient}=supabase;
-const db=createClient(SUPABASE_URL,SUPABASE_KEY,{global:{headers:{'apikey':SUPABASE_KEY}}});
+const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let candidatos=[],archivados=[],vacantes=[],pruebas=[],categorias=[],estadosData=[],actual=null,actualArchivado=null,pruebaFileReady=null;
+const BASE_CANDIDATO_URL='https://selection.livit.design/registro';
+
+let candidatos=[],archivados=[],vacantes=[],pruebas=[],categorias=[],actual=null,actualArchivado=null,pruebaFileReady=null,pruebaTipo='pdf';
+let discMap={},pruebaMap={}; // indexed by candidato_id
 
 const CATEGORIAS_FALLBACK=[
   {id:'cat-design',nombre:'Design',prefijo:'DESIGN'},
@@ -955,18 +918,22 @@ const labels={
   preseleccionado:'Preseleccionado',perfil_incompleto:'Perfil incompleto',
   tests_completados:'Tests completados',prueba_asignada:'Prueba asignada',
   prueba_entregada:'Prueba entregada',entrevista_tecnica:'Entrevista técnica',
-  oferta:'Oferta',apto_no_incorporado:'Apto, no incorporado',descartado:'Descartado'
+  oferta:'Oferta',descartado:'Descartado'
 };
 
 async function init(){
-  await Promise.all([loadCategorias(),loadPruebas(),loadEstados()]);
-  await loadVacantes();
-  await loadCandidatos();
+  await Promise.all([loadCandidatos(),loadVacantes(),loadPruebas(),loadCategorias()]);
 }
 
 async function loadCandidatos(){
-  const {data}=await db.from('candidatos').select('*,vacantes(titulo)').order('created_at',{ascending:false});
+  const [{data},{data:discData},{data:pruebaData}]=await Promise.all([
+    db.from('candidatos').select('*,vacantes(titulo)').order('created_at',{ascending:false}),
+    db.from('resultados_disc').select('candidato_id,perfil_principal,informe_url'),
+    db.from('pruebas_tecnicas').select('candidato_id,enunciado_url,entrega_url,biblioteca_pruebas(titulo,archivo_url,archivo_nombre)')
+  ]);
   const all=data||[];
+  discMap={};(discData||[]).forEach(d=>{discMap[d.candidato_id]=d;});
+  pruebaMap={};(pruebaData||[]).forEach(p=>{pruebaMap[p.candidato_id]=p;});
   candidatos=all.filter(c=>c.estado!=='descartado');
   archivados=all.filter(c=>c.estado==='descartado');
   renderCandidatos(candidatos);
@@ -974,7 +941,6 @@ async function loadCandidatos(){
   updateStats(candidatos);
   document.getElementById('badge-candidatos').textContent=candidatos.length;
   document.getElementById('badge-archivo').textContent=archivados.length;
-  if(vacantes.length)renderVacantes(vacantes);
 }
 
 async function loadVacantes(){
@@ -986,16 +952,11 @@ async function loadVacantes(){
 }
 
 async function loadCategorias(){
-  try {
+  try{
     const {data,error}=await db.from('categorias_vacantes').select('*').order('nombre');
-    if(error||!data||data.length===0){
-      categorias=CATEGORIAS_FALLBACK;
-    } else {
-      categorias=data;
-    }
-  } catch(e){
-    categorias=CATEGORIAS_FALLBACK;
-  }
+    if(error||!data||data.length===0){categorias=CATEGORIAS_FALLBACK;}
+    else{categorias=data;}
+  }catch(e){categorias=CATEGORIAS_FALLBACK;}
   renderCategorias();
   poblarSelectCategorias();
 }
@@ -1003,10 +964,7 @@ async function loadCategorias(){
 function renderCategorias(){
   const el=document.getElementById('lista-categorias');
   if(!el)return;
-  if(!categorias.length){
-    el.innerHTML='<div style="color:var(--muted2);font-size:12px;padding:12px 0">Sin categorías. Añade la primera.</div>';
-    return;
-  }
+  if(!categorias.length){el.innerHTML='<div style="color:var(--muted2);font-size:12px;padding:12px 0">Sin categorías. Añade la primera.</div>';return;}
   el.innerHTML=categorias.map(c=>`
     <div class="categoria-row">
       <div class="categoria-info">
@@ -1023,24 +981,14 @@ function poblarSelectCategorias(){
   while(sel.options.length>1)sel.remove(1);
   categorias.forEach(c=>{sel.appendChild(new Option(c.nombre,c.id))});
   const fsel=document.getElementById('filter-cat-vacante');
-  if(fsel){
-    while(fsel.options.length>1)fsel.remove(1);
-    categorias.forEach(c=>{fsel.appendChild(new Option(c.nombre,c.id))});
-  }
-  const asel=document.getElementById('filter-archivo-categoria');
-  if(asel){
-    while(asel.options.length>1)asel.remove(1);
-    categorias.forEach(c=>{asel.appendChild(new Option(c.nombre,c.id))});
-  }
+  if(fsel){while(fsel.options.length>1)fsel.remove(1);categorias.forEach(c=>{fsel.appendChild(new Option(c.nombre,c.id))});}
 }
 
 async function crearCategoria(){
   const nombre=document.getElementById('nueva-cat-nombre').value.trim();
   const prefijo=document.getElementById('nueva-cat-prefijo').value.trim().toUpperCase();
   if(!nombre||!prefijo){toast_msg('Nombre y prefijo son obligatorios');return}
-  if(categorias===CATEGORIAS_FALLBACK||categorias[0]?.id?.startsWith('cat-')){
-    toast_msg('La tabla de categorías aún no existe en la base de datos');return;
-  }
+  if(categorias===CATEGORIAS_FALLBACK||categorias[0]?.id?.startsWith('cat-')){toast_msg('La tabla de categorías aún no existe en la base de datos');return;}
   const {error}=await db.from('categorias_vacantes').insert({nombre,prefijo});
   if(error){toast_msg(error.message.includes('unique')?'Ese nombre o prefijo ya existe':'Error al crear categoría');return}
   toast_msg('Categoría creada');
@@ -1057,85 +1005,6 @@ async function eliminarCategoria(id,nombre){
   await db.from('categorias_vacantes').delete().eq('id',id);
   toast_msg('Categoría eliminada');
   await loadCategorias();
-}
-
-/* ── ESTADOS DEL PROCESO ─────────────────────────────── */
-async function loadEstados(){
-  try{
-    const{data,error}=await db.from('estados_proceso').select('*').order('orden');
-    if(!error&&data&&data.length){
-      estadosData=data;
-      data.forEach(e=>{ labels[e.codigo]=e.etiqueta; });
-    }
-  }catch(e){}
-}
-
-function renderEstados(){
-  const el=document.getElementById('lista-estados');
-  if(!el)return;
-  if(!estadosData.length){
-    el.innerHTML='<div style="color:var(--muted2);font-size:12px;padding:12px 0">Cargando…</div>';
-    return;
-  }
-  el.innerHTML=estadosData.map(e=>`
-    <div class="estado-row">
-      <span style="font-size:10px;font-weight:700;color:var(--muted2);letter-spacing:.5px;min-width:130px">${e.codigo}</span>
-      <input class="form-input" value="${e.etiqueta}" id="est-input-${e.codigo}" style="flex:1;font-size:12px;padding:6px 10px">
-      <button class="btn btn-primary" style="font-size:10px;padding:5px 12px;flex-shrink:0" onclick="guardarEtiqueta('${e.codigo}')">Guardar</button>
-    </div>`).join('');
-}
-
-async function guardarEtiqueta(codigo){
-  const inp=document.getElementById('est-input-'+codigo);
-  const etiqueta=inp?.value?.trim();
-  if(!etiqueta){toast_msg('La etiqueta no puede estar vacía');return}
-  const{error}=await db.from('estados_proceso').update({etiqueta}).eq('codigo',codigo);
-  if(error){toast_msg('Error al guardar');return}
-  labels[codigo]=etiqueta;
-  estadosData=estadosData.map(e=>e.codigo===codigo?{...e,etiqueta}:e);
-  toast_msg('Etiqueta actualizada');
-}
-
-async function crearEstado(){
-  const codigo=document.getElementById('nuevo-estado-codigo').value.trim().toLowerCase().replace(/\s+/g,'_');
-  const etiqueta=document.getElementById('nuevo-estado-etiqueta').value.trim();
-  if(!codigo||!etiqueta){toast_msg('Código y etiqueta son obligatorios');return}
-  if(estadosData.find(e=>e.codigo===codigo)){toast_msg('Ese código ya existe');return}
-  const orden=estadosData.length?Math.max(...estadosData.map(e=>e.orden||0))+1:0;
-  const{error}=await db.from('estados_proceso').insert({codigo,etiqueta,orden});
-  if(error){toast_msg(error.message.includes('unique')?'Ese código ya existe':'Error al crear estado');return}
-  labels[codigo]=etiqueta;
-  estadosData.push({codigo,etiqueta,orden});
-  document.getElementById('nuevo-estado-codigo').value='';
-  document.getElementById('nuevo-estado-etiqueta').value='';
-  renderEstados();
-  toast_msg('Estado creado');
-}
-
-/* ── ELIMINAR CANDIDATO ──────────────────────────────── */
-async function eliminarCandidato(id,nombre,source){
-  if(!id)return;
-  if(!confirm(`¿Eliminar a ${nombre||'este candidato'} de forma permanente? Se borrarán todos sus datos, tests y archivos.`))return;
-  // Cascade delete related records
-  await db.from('respuestas_personalidad').delete().eq('candidato_id',id);
-  await db.from('resultados_disc').delete().eq('candidato_id',id);
-  await db.from('historial_estados').delete().eq('candidato_id',id);
-  await db.from('pruebas_tecnicas').delete().eq('candidato_id',id);
-  // Delete CV from storage (best effort)
-  const cand=(source==='archivado'?archivados:candidatos).find(c=>c.id===id);
-  if(cand?.cv_url){
-    try{
-      const parts=cand.cv_url.split('/cvs/');
-      if(parts[1])await db.storage.from('cvs').remove([decodeURIComponent(parts[1].split('?')[0])]);
-    }catch(e){}
-  }
-  // Delete candidato row
-  const{error}=await db.from('candidatos').delete().eq('id',id);
-  if(error){toast_msg('Error al eliminar el candidato');return}
-  toast_msg('Candidato eliminado');
-  if(source==='archivado'){closeModal('modal-archivado');actualArchivado=null;}
-  else{closeModal('modal-cand');actual=null;}
-  await loadCandidatos();
 }
 
 async function actualizarCodigoPreview(){
@@ -1163,40 +1032,40 @@ function updateStats(list){
 
 function renderCandidatos(list){
   const tbody=document.getElementById('tabla-candidatos');
-  if(!list.length){
-    tbody.innerHTML='<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👥</div><div style="font-weight:800;color:var(--muted)">Sin candidatos</div><p>Crea el primero con el botón de arriba</p></div></td></tr>';
-    return;
-  }
-  tbody.innerHTML=list.map(c=>`
-    <tr onclick="abrirCandidato('${c.id}')">
+  if(!list.length){tbody.innerHTML='<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">👥</div><div style="font-weight:800;color:var(--muted)">Sin candidatos</div><p>Crea el primero con el botón de arriba</p></div></td></tr>';return;}
+  tbody.innerHTML=list.map(c=>{
+    const disc=discMap[c.id];
+    const pt=pruebaMap[c.id];
+    const hasDisc=['tests_completados','prueba_asignada','prueba_entregada','entrevista_tecnica','oferta'].includes(c.estado);
+
+    // Accesos rápidos
+    const discBtn=disc?(disc.informe_url
+      ?`<a href="${disc.informe_url}" target="_blank" onclick="event.stopPropagation()" title="Informe DISC" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(230,0,126,.12);border:1px solid rgba(230,0,126,.2);color:var(--pink);font-size:12px;text-decoration:none;transition:all .15s" onmouseover="this.style.background='rgba(230,0,126,.22)'" onmouseout="this.style.background='rgba(230,0,126,.12)'">D</a>`
+      :`<span title="DISC sin informe adjunto" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(230,0,126,.06);border:1px solid rgba(230,0,126,.1);color:rgba(230,0,126,.4);font-size:12px;">D</span>`)
+      :'';
+
+    const pruebaUrl=pt?.biblioteca_pruebas?.archivo_url||pt?.enunciado_url||null;
+    const pruebaBtn=pt?(pruebaUrl
+      ?`<a href="${pruebaUrl}" target="_blank" onclick="event.stopPropagation()" title="${pt.biblioteca_pruebas?.archivo_nombre?'Descargar PDF prueba':'Abrir link prueba'}" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);color:var(--purple);font-size:11px;text-decoration:none;transition:all .15s" onmouseover="this.style.background='rgba(167,139,250,.2)'" onmouseout="this.style.background='rgba(167,139,250,.1)'">${pt.biblioteca_pruebas?.archivo_nombre?'📄':'🔗'}</a>`
+      :'')
+      :'';
+
+    const accesos=(discBtn||pruebaBtn)?`<div style="display:flex;gap:5px;align-items:center">${discBtn}${pruebaBtn}</div>`:'<span style="color:var(--muted2);font-size:11px">—</span>';
+
+    return `<tr onclick="abrirCandidato('${c.id}')">
       <td><div class="td-name">${c.nombre}</div><div class="td-email">${c.email}</div></td>
       <td>${c.vacantes?`<span class="vac-tag">${c.vacantes.titulo}</span>`:'<span style="color:var(--muted2);font-size:11px">—</span>'}</td>
       <td><span class="badge b-${c.estado}"><span class="badge-dot"></span>${labels[c.estado]||c.estado}</span></td>
-      <td>${['tests_completados','prueba_asignada','prueba_entregada','entrevista_tecnica','oferta'].includes(c.estado)?'<span class="disc-chip">DISC ✓</span>':'<span style="color:var(--muted2);font-size:11px">—</span>'}</td>
+      <td>${hasDisc?'<span class="disc-chip">DISC ✓</span>':'<span style="color:var(--muted2);font-size:11px">—</span>'}</td>
       <td class="td-date">${fmt(c.created_at)}</td>
-    </tr>`).join('');
-}
-
-function filtrarArchivo(){
-  const q=(document.getElementById('search-archivo')?.value||'').toLowerCase();
-  const vac=document.getElementById('filter-archivo-vacante')?.value||'';
-  const cat=document.getElementById('filter-archivo-categoria')?.value||'';
-  let list=archivados;
-  if(q) list=list.filter(c=>(c.nombre||'').toLowerCase().includes(q)||(c.email||'').toLowerCase().includes(q));
-  if(vac) list=list.filter(c=>c.vacante_id===vac);
-  if(cat){
-    const vacsEnCat=vacantes.filter(v=>v.categoria_id===cat).map(v=>v.id);
-    list=list.filter(c=>vacsEnCat.includes(c.vacante_id));
-  }
-  renderArchivo(list);
+      <td onclick="event.stopPropagation()">${accesos}</td>
+    </tr>`;
+  }).join('');
 }
 
 function renderArchivo(list){
   const tbody=document.getElementById('tabla-archivo');
-  if(!list.length){
-    tbody.innerHTML='<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🗃️</div><div style="font-weight:800;color:var(--muted)">Archivo vacío</div><p>Los candidatos descartados aparecen aquí</p></div></td></tr>';
-    return;
-  }
+  if(!list.length){tbody.innerHTML='<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🗃️</div><div style="font-weight:800;color:var(--muted)">Archivo vacío</div><p>Los candidatos descartados aparecen aquí</p></div></td></tr>';return;}
   tbody.innerHTML=list.map(c=>`
     <tr>
       <td><div class="td-name">${c.nombre}</div><div class="td-email">${c.email}</div></td>
@@ -1208,14 +1077,11 @@ function renderArchivo(list){
 
 function renderVacantes(list){
   const tbody=document.getElementById('tabla-vacantes');
-  if(!list.length){
-    tbody.innerHTML='<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📋</div><div style="font-weight:800;color:var(--muted)">Sin vacantes</div><p>Crea la primera con el botón de arriba</p></div></td></tr>';
-    return;
-  }
+  if(!list.length){tbody.innerHTML='<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📋</div><div style="font-weight:800;color:var(--muted)">Sin vacantes</div><p>Crea la primera con el botón de arriba</p></div></td></tr>';return;}
   tbody.innerHTML=list.map(v=>{
     const n=[...candidatos,...archivados].filter(c=>c.vacante_id===v.id).length;
     const cat=categorias.find(c=>c.id===v.categoria_id);
-    return `<tr style="cursor:pointer" onclick="editarVacante('${v.id}')">
+    return `<tr>
       <td><div class="td-name">${v.titulo}</div></td>
       <td><span class="vac-tag">${v.codigo_vacante||'—'}</span></td>
       <td>${cat?`<span class="categoria-prefijo">${cat.prefijo}</span> <span style="font-size:11px;color:var(--muted)">${cat.nombre}</span>`:'<span style="color:var(--muted2);font-size:11px">—</span>'}</td>
@@ -1241,7 +1107,7 @@ function filtrarVacantes(){
 }
 
 function poblarSelectVacantes(){
-  ['filter-vacante','n-vacante','ma-vacante-recuperar','filter-archivo-vacante'].forEach(id=>{
+  ['filter-vacante','n-vacante','ma-vacante-recuperar'].forEach(id=>{
     const sel=document.getElementById(id);
     if(!sel)return;
     const current=sel.value;
@@ -1271,15 +1137,12 @@ async function loadPruebas(){
 
 function renderPruebas(list){
   const tbody=document.getElementById('tabla-pruebas');
-  if(!list.length){
-    tbody.innerHTML='<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📋</div><div style="font-weight:800;color:var(--muted)">Sin pruebas</div><p>Crea la primera con el botón de arriba</p></div></td></tr>';
-    return;
-  }
+  if(!list.length){tbody.innerHTML='<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📋</div><div style="font-weight:800;color:var(--muted)">Sin pruebas</div><p>Crea la primera con el botón de arriba</p></div></td></tr>';return;}
   tbody.innerHTML=list.map(p=>`
     <tr>
       <td><div class="td-name">${p.titulo}</div>${p.descripcion?`<div class="td-email">${p.descripcion.substring(0,60)}${p.descripcion.length>60?'...':''}</div>`:''}</td>
       <td>${p.vacantes?`<span class="vac-tag">${p.vacantes.titulo}</span>`:'<span style="color:var(--muted2);font-size:11px">Cualquier vacante</span>'}</td>
-      <td>${p.archivo_url?`<a class="field-link" href="${p.archivo_url}" target="_blank">📄 ${p.archivo_nombre||'Ver PDF'}</a>`:'<span style="color:var(--red);font-size:11px">Sin archivo</span>'}</td>
+      <td>${p.archivo_url?(p.archivo_nombre?`<a class="field-link" href="${p.archivo_url}" target="_blank">📄 ${p.archivo_nombre}</a>`:`<a class="field-link" href="${p.archivo_url}" target="_blank">🔗 Ver link</a>`):'<span style="color:var(--red);font-size:11px">Sin archivo</span>'}</td>
       <td style="color:var(--muted);font-size:12px;font-weight:600">${[...candidatos,...archivados].filter(c=>c.prueba_id===p.id).length} asignaciones</td>
       <td class="td-date">${fmt(p.created_at)}</td>
     </tr>`).join('');
@@ -1312,27 +1175,27 @@ function pSeleccionado(file){
 async function crearPrueba(){
   const titulo=document.getElementById('p-titulo').value.trim();
   if(!titulo){toast_msg('El título es obligatorio');return}
-  if(!pruebaFileReady){toast_msg('Sube el PDF de la prueba');return}
-
-  document.getElementById('p-uploading').style.display='flex';
-  document.getElementById('p-drop-zone').style.display='none';
-
-  const path=`${Date.now()}_${pruebaFileReady.name}`;
-  const{error:upErr}=await db.storage.from('pruebas').upload(path,pruebaFileReady,{upsert:true});
-  if(upErr){toast_msg('Error al subir el archivo');document.getElementById('p-uploading').style.display='none';document.getElementById('p-drop-zone').style.display='block';return}
-
-  const{data:urlData}=db.storage.from('pruebas').getPublicUrl(path);
-  const archivo_url=urlData?.publicUrl||path;
   const vac=document.getElementById('p-vacante').value||null;
+  const desc=document.getElementById('p-desc').value.trim()||null;
+  let archivo_url=null,archivo_nombre=null;
 
-  const{error}=await db.from('biblioteca_pruebas').insert({
-    titulo,
-    descripcion:document.getElementById('p-desc').value.trim()||null,
-    vacante_id:vac,
-    archivo_url,
-    archivo_nombre:pruebaFileReady.name
-  });
+  if(pruebaTipo==='link'){
+    archivo_url=document.getElementById('p-link-url').value.trim();
+    if(!archivo_url){toast_msg('Introduce la URL de la prueba');return}
+    archivo_nombre=null;
+  } else {
+    if(!pruebaFileReady){toast_msg('Sube el PDF de la prueba');return}
+    document.getElementById('p-uploading').style.display='flex';
+    document.getElementById('p-drop-zone').style.display='none';
+    const path=`${Date.now()}_${pruebaFileReady.name}`;
+    const{error:upErr}=await db.storage.from('pruebas').upload(path,pruebaFileReady,{upsert:true});
+    if(upErr){toast_msg('Error al subir el archivo');document.getElementById('p-uploading').style.display='none';document.getElementById('p-drop-zone').style.display='block';return}
+    const{data:urlData}=db.storage.from('pruebas').getPublicUrl(path);
+    archivo_url=urlData?.publicUrl||path;
+    archivo_nombre=pruebaFileReady.name;
+  }
 
+  const{error}=await db.from('biblioteca_pruebas').insert({titulo,descripcion:desc,vacante_id:vac,archivo_url,archivo_nombre});
   if(error){toast_msg('Error al guardar la prueba');return}
   toast_msg('Prueba creada correctamente');
   closeModal('modal-prueba-nueva');
@@ -1343,6 +1206,7 @@ async function crearPrueba(){
 function resetFormPrueba(){
   ['p-titulo','p-desc'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('p-vacante').value='';
+  document.getElementById('p-link-url').value='';
   document.getElementById('p-drop-label').textContent='Subir PDF de la prueba';
   document.getElementById('p-drop-zone').style.borderColor='';
   document.getElementById('p-drop-zone').style.display='block';
@@ -1351,9 +1215,50 @@ function resetFormPrueba(){
   document.getElementById('p-save-btn').style.opacity='.4';
   document.getElementById('p-save-btn').style.pointerEvents='none';
   pruebaFileReady=null;
+  pruebaTipo='pdf';
 }
 
-function openNuevaPrueba(){document.getElementById('modal-prueba-nueva').classList.add('open')}
+function openNuevaPrueba(){
+  setPruebaTipo('pdf');
+  document.getElementById('modal-prueba-nueva').classList.add('open');
+}
+
+function setPruebaTipo(tipo){
+  pruebaTipo=tipo;
+  const pdfBtn=document.getElementById('p-tipo-pdf-btn');
+  const linkBtn=document.getElementById('p-tipo-link-btn');
+  const pdfSec=document.getElementById('p-seccion-pdf');
+  const linkSec=document.getElementById('p-seccion-link');
+  const saveBtn=document.getElementById('p-save-btn');
+  if(tipo==='pdf'){
+    pdfBtn.style.background='rgba(230,0,126,.12)';pdfBtn.style.color='var(--pink)';pdfBtn.style.borderColor='rgba(230,0,126,.3)';
+    linkBtn.style.background='var(--glass)';linkBtn.style.color='var(--muted)';linkBtn.style.borderColor='var(--border2)';
+    pdfSec.style.display='block';linkSec.style.display='none';
+    // Resetear link
+    document.getElementById('p-link-url').value='';
+    // El botón guardar solo se activa cuando hay PDF
+    if(!pruebaFileReady){saveBtn.style.opacity='.4';saveBtn.style.pointerEvents='none';}
+  } else {
+    linkBtn.style.background='rgba(90,170,232,.12)';linkBtn.style.color='var(--blue)';linkBtn.style.borderColor='rgba(90,170,232,.3)';
+    pdfBtn.style.background='var(--glass)';pdfBtn.style.color='var(--muted)';pdfBtn.style.borderColor='var(--border2)';
+    pdfSec.style.display='none';linkSec.style.display='block';
+    // Resetear PDF
+    pruebaFileReady=null;
+    document.getElementById('p-drop-label').textContent='Subir PDF de la prueba';
+    document.getElementById('p-drop-zone').style.borderColor='';
+    // El botón guardar se activa si ya hay URL
+    const url=document.getElementById('p-link-url').value.trim();
+    saveBtn.style.opacity=url?'1':'.4';
+    saveBtn.style.pointerEvents=url?'auto':'none';
+  }
+}
+
+function pLinkCambia(){
+  const url=document.getElementById('p-link-url').value.trim();
+  const saveBtn=document.getElementById('p-save-btn');
+  saveBtn.style.opacity=url?'1':'.4';
+  saveBtn.style.pointerEvents=url?'auto':'none';
+}
 
 async function asignarPrueba(){
   if(!actual)return;
@@ -1361,21 +1266,11 @@ async function asignarPrueba(){
   if(!pruebaId){toast_msg('Selecciona una prueba');return}
   const prueba=pruebas.find(p=>p.id===pruebaId);
   if(!prueba)return;
-
-  const{error}=await db.from('pruebas_tecnicas').upsert({
-    candidato_id:actual.id,
-    enunciado_url:prueba.archivo_url,
-    instrucciones:prueba.descripcion,
-    biblioteca_prueba_id:pruebaId,
-    fecha_asignacion:new Date().toISOString()
-  },{onConflict:'candidato_id'});
-
+  const{error}=await db.from('pruebas_tecnicas').upsert({candidato_id:actual.id,enunciado_url:prueba.archivo_url,instrucciones:prueba.descripcion,biblioteca_prueba_id:pruebaId,fecha_asignacion:new Date().toISOString()},{onConflict:'candidato_id'});
   if(error){toast_msg('Error al asignar la prueba');return}
-
   await db.from('candidatos').update({estado:'prueba_asignada',updated_at:new Date().toISOString()}).eq('id',actual.id);
   await db.from('historial_estados').insert({candidato_id:actual.id,estado_anterior:actual.estado,estado_nuevo:'prueba_asignada',cambiado_por:'Lucía'});
   actual.estado='prueba_asignada';
-
   toast_msg('Prueba asignada — el candidato puede verla ahora');
   await abrirCandidato(actual.id);
   await loadCandidatos();
@@ -1421,12 +1316,22 @@ async function abrirCandidato(id){
   document.getElementById('m-linkedin').innerHTML=c.linkedin?`<a class="field-link" href="${c.linkedin}" target="_blank">↗ Ver perfil</a>`:'<span style="color:var(--muted2);font-size:12px">—</span>';
   document.getElementById('m-estado').value=c.estado;
   document.getElementById('m-notas').value=c.notas_internas||'';
-
   poblarSelectVacantes();
   document.getElementById('m-vacante-select').value=c.vacante_id||'';
-
   renderCV(c);
 
+  // Link de registro
+  const linkBox=document.getElementById('m-link-registro-box');
+  const linkEl=document.getElementById('m-link-registro-url');
+  if(c.magic_token){
+    const url=`${BASE_CANDIDATO_URL}?token=${c.magic_token}`;
+    linkEl.href=url;linkEl.textContent=url;
+    linkBox.style.display='block';
+  } else {
+    linkBox.style.display='none';
+  }
+
+  // DISC
   const{data:disc}=await db.from('resultados_disc').select('*').eq('candidato_id',id).maybeSingle();
   if(disc){
     document.getElementById('m-disc-perfil').innerHTML=`<svg width="10" height="10" viewBox="0 0 24 24" fill="var(--pink)"><circle cx="12" cy="12" r="10"/></svg> Perfil ${disc.perfil_principal||''}${disc.perfil_secundario?'('+disc.perfil_secundario+')':''} — ${disc.tipo_perfil||''}`;
@@ -1436,11 +1341,22 @@ async function abrirCandidato(id){
         <div class="disc-bar-bg"><div class="disc-bar-fill" style="width:${disc['puntuacion_'+d.toLowerCase()]||0}%"></div></div>
         <span class="disc-score">${disc['puntuacion_'+d.toLowerCase()]||0}</span>
       </div>`).join('');
+    // Informe DISC
+    const informeBox=document.getElementById('m-disc-informe');
+    const informeLink=document.getElementById('m-disc-informe-link');
+    if(disc.informe_url){
+      informeLink.href=disc.informe_url;
+      informeBox.style.display='block';
+    } else {
+      informeBox.style.display='none';
+    }
   } else {
     document.getElementById('m-disc-perfil').innerHTML='<span style="opacity:.4;font-size:12px;font-weight:600">Sin completar</span>';
     document.getElementById('m-disc-bars').innerHTML='';
+    document.getElementById('m-disc-informe').style.display='none';
   }
 
+  // Prueba
   const{data:prueba}=await db.from('pruebas_tecnicas').select('*,biblioteca_pruebas(titulo)').eq('candidato_id',id).maybeSingle();
   const elAsignada=document.getElementById('m-prueba-asignada');
   const elSelector=document.getElementById('m-prueba-selector');
@@ -1449,27 +1365,33 @@ async function abrirCandidato(id){
   if(prueba){
     elAsignada.style.display='block';elSelector.style.display='none';elVacia.style.display='none';
     document.getElementById('m-prueba-nombre').textContent=prueba.biblioteca_pruebas?.titulo||'Prueba asignada';
-    if(prueba.entrega_url){
-      elEntrega.style.display='block';
-      document.getElementById('m-entrega-link').href=prueba.entrega_url;
-    } else {
-      elEntrega.style.display='none';
-    }
+    if(prueba.entrega_url){elEntrega.style.display='block';document.getElementById('m-entrega-link').href=prueba.entrega_url;}
+    else{elEntrega.style.display='none';}
   } else {
     elAsignada.style.display='none';elVacia.style.display='none';
-    elSelector.style.display='block';
-    poblarSelectPruebas();
+    elSelector.style.display='block';poblarSelectPruebas();
   }
 
+  // Historial
   const{data:hist}=await db.from('historial_estados').select('*').eq('candidato_id',id).order('created_at',{ascending:false});
   document.getElementById('m-historial').innerHTML=hist&&hist.length?hist.map(h=>`
     <div class="historial-item">
       ${h.estado_anterior?`${labels[h.estado_anterior]||h.estado_anterior} → `:''}${labels[h.estado_nuevo]||h.estado_nuevo}
       <div class="historial-fecha">${fmt(h.created_at)}</div>
-      ${h.notas?`<div class="historial-nota">${h.notas}</div>`:''}
     </div>`).join(''):'<span style="color:var(--muted2);font-size:11px;font-weight:600">Sin cambios registrados</span>';
 
   document.getElementById('modal-cand').classList.add('open');
+}
+
+function copiarLinkRegistro(){
+  const url=document.getElementById('m-link-registro-url').href;
+  if(!url||url==='#')return;
+  navigator.clipboard.writeText(url).then(()=>{toast_msg('Link copiado al portapapeles');}).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=url;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    toast_msg('Link copiado');
+  });
 }
 
 function abrirArchivado(id){
@@ -1488,29 +1410,9 @@ function abrirArchivado(id){
 async function recuperarCandidato(){
   if(!actualArchivado)return;
   const vacId=document.getElementById('ma-vacante-recuperar').value||null;
-  // Build nota: si tenía vacante anterior, registrar el proceso previo
-  const vacAnterior=actualArchivado.vacante_id
-    ? vacantes.find(v=>v.id===actualArchivado.vacante_id)
-    : null;
-  const vacNueva=vacId ? vacantes.find(v=>v.id===vacId) : null;
-  let notas=null;
-  if(vacAnterior){
-    notas=`Proceso previo: ${vacAnterior.titulo}`;
-    if(vacNueva&&vacNueva.id!==vacAnterior.id) notas+=` → reactivado para ${vacNueva.titulo}`;
-  }
-  const {error}=await db.from('candidatos').update({
-    estado:'preseleccionado',
-    vacante_id:vacId,
-    updated_at:new Date().toISOString()
-  }).eq('id',actualArchivado.id);
+  const {error}=await db.from('candidatos').update({estado:'preseleccionado',vacante_id:vacId,updated_at:new Date().toISOString()}).eq('id',actualArchivado.id);
   if(error){toast_msg('Error al recuperar el candidato');return}
-  await db.from('historial_estados').insert({
-    candidato_id:actualArchivado.id,
-    estado_anterior:'descartado',
-    estado_nuevo:'preseleccionado',
-    cambiado_por:'Lucía',
-    ...(notas&&{notas})
-  });
+  await db.from('historial_estados').insert({candidato_id:actualArchivado.id,estado_anterior:'descartado',estado_nuevo:'preseleccionado',cambiado_por:'Lucía'});
   toast_msg('Candidato recuperado y reactivado');
   closeModal('modal-archivado');
   actualArchivado=null;
@@ -1522,13 +1424,11 @@ function renderCV(c){
   const exists=document.getElementById('m-cv-exists');
   const upload=document.getElementById('m-cv-upload');
   if(c.cv_url){
-    exists.style.display='flex';
-    upload.style.display='none';
+    exists.style.display='flex';upload.style.display='none';
     const partes=c.cv_url.split('/');
     document.getElementById('m-cv-nombre').textContent=decodeURIComponent(partes[partes.length-1].split('?')[0]);
   } else {
-    exists.style.display='none';
-    upload.style.display='block';
+    exists.style.display='none';upload.style.display='block';
   }
 }
 
@@ -1540,25 +1440,15 @@ async function cvSeleccionado(file){
   if(!actual||!file)return;
   if(file.type!=='application/pdf'){toast_msg('Solo se aceptan archivos PDF');return}
   if(file.size>10*1024*1024){toast_msg('El archivo no puede superar 10 MB');return}
-
   document.getElementById('cv-drop-zone').style.display='none';
   document.getElementById('cv-uploading').style.display='flex';
-
   const path=`${actual.id}/${Date.now()}_${file.name}`;
   const{error:upErr}=await db.storage.from('cvs').upload(path,file,{upsert:true});
-  if(upErr){
-    toast_msg('Error al subir el CV');
-    document.getElementById('cv-drop-zone').style.display='block';
-    document.getElementById('cv-uploading').style.display='none';
-    return;
-  }
-
+  if(upErr){toast_msg('Error al subir el CV');document.getElementById('cv-drop-zone').style.display='block';document.getElementById('cv-uploading').style.display='none';return;}
   const{data:urlData}=db.storage.from('cvs').getPublicUrl(path);
   const cv_url=urlData?.publicUrl||path;
-
   await db.from('candidatos').update({cv_url,updated_at:new Date().toISOString()}).eq('id',actual.id);
   actual.cv_url=cv_url;
-
   document.getElementById('cv-uploading').style.display='none';
   document.getElementById('cv-drop-zone').style.display='block';
   renderCV(actual);
@@ -1566,22 +1456,7 @@ async function cvSeleccionado(file){
   await loadCandidatos();
 }
 
-async function descargarCV(){
-  if(!actual?.cv_url)return;
-  try{
-    const res=await fetch(actual.cv_url,{method:'HEAD'});
-    if(!res.ok){
-      await db.from('candidatos').update({cv_url:null,updated_at:new Date().toISOString()}).eq('id',actual.id);
-      actual.cv_url=null;
-      renderCV(actual);
-      toast_msg('El archivo no existe, por favor vuelve a subirlo');
-      return;
-    }
-    window.open(actual.cv_url,'_blank');
-  }catch(e){
-    window.open(actual.cv_url,'_blank');
-  }
-}
+async function descargarCV(){if(!actual?.cv_url)return;window.open(actual.cv_url,'_blank');}
 
 async function eliminarCV(){
   if(!actual?.cv_url)return;
@@ -1591,10 +1466,7 @@ async function eliminarCV(){
   const path=url.includes(marker)?url.split(marker)[1]:null;
   if(path)await db.storage.from('cvs').remove([decodeURIComponent(path)]);
   await db.from('candidatos').update({cv_url:null,updated_at:new Date().toISOString()}).eq('id',actual.id);
-  actual.cv_url=null;
-  renderCV(actual);
-  toast_msg('CV eliminado');
-  await loadCandidatos();
+  actual.cv_url=null;renderCV(actual);toast_msg('CV eliminado');await loadCandidatos();
 }
 
 async function guardar(){
@@ -1603,19 +1475,10 @@ async function guardar(){
   const notas=document.getElementById('m-notas').value;
   const vacId=document.getElementById('m-vacante-select').value||null;
   const anterior=actual.estado;
-  const{error}=await db.from('candidatos').update({
-    estado:nuevoEstado,
-    notas_internas:notas,
-    vacante_id:vacId,
-    updated_at:new Date().toISOString()
-  }).eq('id',actual.id);
+  const{error}=await db.from('candidatos').update({estado:nuevoEstado,notas_internas:notas,vacante_id:vacId,updated_at:new Date().toISOString()}).eq('id',actual.id);
   if(error){toast_msg('Error al guardar');return}
-  if(nuevoEstado!==anterior){
-    await db.from('historial_estados').insert({candidato_id:actual.id,estado_anterior:anterior,estado_nuevo:nuevoEstado,cambiado_por:'Lucía'});
-  }
-  toast_msg('Cambios guardados');
-  closeModal('modal-cand');
-  await loadCandidatos();
+  if(nuevoEstado!==anterior){await db.from('historial_estados').insert({candidato_id:actual.id,estado_anterior:anterior,estado_nuevo:nuevoEstado,cambiado_por:'Lucía'});}
+  toast_msg('Cambios guardados');closeModal('modal-cand');await loadCandidatos();
 }
 
 async function crearCandidato(){
@@ -1643,17 +1506,11 @@ async function crearVacante(){
   const {data:existentes}=await db.from('vacantes').select('id').eq('categoria_id',catId);
   const n=((existentes?.length||0)+1).toString().padStart(3,'0');
   const codigo_vacante=`${cat.prefijo}-${n}`;
-  const{error}=await db.from('vacantes').insert({
-    titulo,
-    categoria_id:catId,
-    codigo_vacante,
-    descripcion:document.getElementById('v-desc').value.trim()||null,
-    perfil_disc_ideal:document.getElementById('v-disc').value.trim()||null
-  });
+  const catIdReal=catId.startsWith('cat-')?null:catId;
+  const{error}=await db.from('vacantes').insert({titulo,categoria_id:catIdReal,codigo_vacante,descripcion:document.getElementById('v-desc').value.trim()||null,perfil_disc_ideal:document.getElementById('v-disc').value.trim()||null});
   if(error){toast_msg('Error al crear vacante');return}
   toast_msg(`Vacante creada — ${codigo_vacante}`);
   closeModal('modal-vacante');
-  vacanteEditandoId=null;
   ['v-titulo','v-desc','v-disc'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('v-categoria').value='';
   document.getElementById('codigo-preview').textContent='';
@@ -1668,72 +1525,11 @@ function showView(v){
     const target=el.getAttribute('onclick')?.match(/showView\('(\w+)'\)/)?.[1];
     el.classList.toggle('active',target===v);
   });
-  if(v==='ajustes'){renderCategorias();renderEstados();}
+  if(v==='ajustes')renderCategorias();
 }
 
 function openNuevoCandidato(){document.getElementById('modal-nuevo').classList.add('open')}
-let vacanteEditandoId=null;
-
-function openNuevaVacante(){
-  vacanteEditandoId=null;
-  document.getElementById('modal-vacante-title').textContent='Nueva vacante';
-  document.getElementById('v-save-btn').textContent='Crear vacante';
-  document.getElementById('v-estado-field').style.display='none';
-  document.getElementById('v-categoria-field').style.display='';
-  document.getElementById('v-codigo-field').style.display='none';
-  poblarSelectCategorias();
-  document.getElementById('codigo-preview').textContent='';
-  ['v-titulo','v-desc','v-disc'].forEach(i=>document.getElementById(i).value='');
-  document.getElementById('v-categoria').value='';
-  document.getElementById('modal-vacante').classList.add('open');
-}
-
-function editarVacante(id){
-  const v=vacantes.find(x=>x.id===id);
-  if(!v)return;
-  vacanteEditandoId=id;
-  document.getElementById('modal-vacante-title').textContent='Editar vacante';
-  document.getElementById('v-save-btn').textContent='Guardar cambios';
-  document.getElementById('v-estado-field').style.display='';
-  document.getElementById('v-categoria-field').style.display='none';
-  document.getElementById('v-codigo-field').style.display='';
-  // Populate category edit select
-  const catEdit=document.getElementById('v-categoria-edit');
-  while(catEdit.options.length>1)catEdit.remove(1);
-  categorias.forEach(c=>{catEdit.appendChild(new Option(c.nombre,c.id))});
-  catEdit.value=v.categoria_id||'';
-  document.getElementById('v-codigo').value=v.codigo_vacante||'';
-  document.getElementById('v-titulo').value=v.titulo||'';
-  document.getElementById('v-desc').value=v.descripcion||'';
-  document.getElementById('v-disc').value=v.perfil_disc_ideal||'';
-  document.getElementById('v-estado').value=v.estado||'abierta';
-  document.getElementById('modal-vacante').classList.add('open');
-}
-
-async function submitVacante(){
-  if(vacanteEditandoId) await guardarEdicionVacante();
-  else await crearVacante();
-}
-
-async function guardarEdicionVacante(){
-  const titulo=document.getElementById('v-titulo').value.trim();
-  if(!titulo){toast_msg('El título es obligatorio');return}
-  const catEdit=document.getElementById('v-categoria-edit').value||null;
-  const codigo=document.getElementById('v-codigo').value.trim()||null;
-  const{error}=await db.from('vacantes').update({
-    titulo,
-    categoria_id:catEdit,
-    codigo_vacante:codigo,
-    descripcion:document.getElementById('v-desc').value.trim()||null,
-    perfil_disc_ideal:document.getElementById('v-disc').value.trim()||null,
-    estado:document.getElementById('v-estado').value
-  }).eq('id',vacanteEditandoId);
-  if(error){toast_msg('Error al guardar');return}
-  toast_msg('Vacante actualizada');
-  closeModal('modal-vacante');
-  vacanteEditandoId=null;
-  await loadVacantes();
-}
+function openNuevaVacante(){poblarSelectCategorias();document.getElementById('codigo-preview').textContent='';document.getElementById('modal-vacante').classList.add('open');}
 function closeModal(id){
   document.getElementById(id).classList.remove('open');
   if(id==='modal-cand')actual=null;
@@ -1743,48 +1539,10 @@ function closeModal(id){
   document.getElementById(id).addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal(id)});
 });
 
-function fmt(iso){
-  if(!iso)return'—';
-  return new Date(iso).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
-}
-function toast_msg(msg){
-  const t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2500);
-}
+function fmt(iso){if(!iso)return'—';return new Date(iso).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});}
+function toast_msg(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
 
-// AUTH
-async function checkAuth(){
-  const {data:{session}}=await db.auth.getSession();
-  if(session){
-    document.getElementById('login-screen').style.display='none';
-    document.getElementById('main-app').style.display='block';
-    const av=document.getElementById('user-av');
-    if(av&&session.user?.email) av.textContent=session.user.email[0].toUpperCase();
-    init();
-  } else {
-    document.getElementById('login-screen').style.display='flex';
-    document.getElementById('main-app').style.display='none';
-  }
-}
-async function doLogin(){
-  const email=document.getElementById('login-email').value.trim();
-  const password=document.getElementById('login-password').value;
-  const errEl=document.getElementById('login-error');
-  errEl.style.display='none';
-  const {error}=await db.auth.signInWithPassword({email,password});
-  if(error){errEl.textContent=error.message==='Invalid login credentials'?'Correo o contraseña incorrectos':error.message;errEl.style.display='block';return;}
-  document.getElementById('login-screen').style.display='none';
-  document.getElementById('main-app').style.display='block';
-  init();
-}
-async function doLogout(){
-  await db.auth.signOut();
-  document.getElementById('login-screen').style.display='flex';
-  document.getElementById('main-app').style.display='none';
-}
-
-checkAuth();
+init();
 </script>
 </body>
 </html>
