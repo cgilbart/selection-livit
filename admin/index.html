@@ -1229,9 +1229,9 @@ function renderCandidatos(list){
     const pt=pruebaMap[c.id];
     const hasDisc=['tests_completados','prueba_asignada','prueba_entregada','entrevista_tecnica','oferta'].includes(c.estado);
 
-    // Accesos rápidos — DISC chip (sin informe por ahora)
+    // Accesos rápidos — DISC chip clicable
     const discBtn=disc
-      ?`<span title="DISC completado" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(230,0,126,.12);border:1px solid rgba(230,0,126,.2);color:var(--pink);font-size:12px;font-weight:800;">D</span>`
+      ?`<button onclick="event.stopPropagation();abrirCandidatoYVerDisc('${c.id}')" title="Ver informe DISC" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(230,0,126,.12);border:1px solid rgba(230,0,126,.2);color:var(--pink);font-size:12px;font-weight:800;cursor:pointer;transition:all .15s" onmouseover="this.style.background='rgba(230,0,126,.22)'" onmouseout="this.style.background='rgba(230,0,126,.12)'">D</button>`
       :'';
 
     const pruebaUrl=pt?.biblioteca_pruebas?.archivo_url||pt?.enunciado_url||null;
@@ -1787,6 +1787,12 @@ function generarInformeHTML(disc,nombre){
     <div class="footer">Informe generado por Selección Livit · ${new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'})}</div>
   </div>
   </body></html>`;
+}
+
+async function abrirCandidatoYVerDisc(id){
+  await abrirCandidato(id);
+  // Pequeño delay para que carguen los datos DISC
+  setTimeout(()=>verInformeDisc(),300);
 }
 
 function verInformeDisc(){
