@@ -348,6 +348,39 @@ td{padding:13px 16px;font-size:12px}
   .stats-grid{grid-template-columns:repeat(2,1fr)}
   .modal-panel{width:100%}
 }
+
+/* LOGIN */
+.login-screen{
+  position:fixed;inset:0;z-index:999;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+}
+.login-box{
+  width:360px;padding:40px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius);
+  box-shadow:0 24px 64px rgba(0,0,0,.5);
+}
+.login-logo{font-size:13px;font-weight:800;color:var(--cream);letter-spacing:-.2px;margin-bottom:4px}
+.login-sub{font-size:10px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted2);margin-bottom:32px}
+.login-label{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;display:block}
+.login-input{
+  width:100%;padding:10px 12px;margin-bottom:14px;
+  background:var(--bg2);border:1px solid var(--border2);border-radius:10px;
+  font-family:var(--font);font-size:13px;font-weight:500;color:var(--cream);
+  outline:none;transition:border-color .15s;
+}
+.login-input::placeholder{color:var(--muted2)}
+.login-input:focus{border-color:rgba(230,0,126,.4)}
+.login-btn{
+  width:100%;padding:11px;margin-top:4px;
+  background:linear-gradient(135deg,#FF2E9A,#E6007E 62%);color:#fff;
+  border:none;border-radius:10px;font-family:var(--font);font-size:12px;font-weight:800;
+  cursor:pointer;letter-spacing:.3px;
+  box-shadow:0 4px 14px rgba(230,0,126,.28);transition:all .18s;
+}
+.login-btn:hover{filter:brightness(1.05)}
+.login-err{font-size:11px;font-weight:600;color:var(--red);margin-top:10px;text-align:center;min-height:16px}
 </style>
 </head>
 <body>
@@ -355,6 +388,20 @@ td{padding:13px 16px;font-size:12px}
 <div class="bg-ambient">
   <div class="bg-orb bg-orb1"></div>
   <div class="bg-orb bg-orb2"></div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Livit</div>
+    <div class="login-sub">Panel de Selección</div>
+    <label class="login-label">Email</label>
+    <input type="email" id="login-email" class="login-input" placeholder="lucia@livit.design" autocomplete="email">
+    <label class="login-label">Contraseña</label>
+    <input type="password" id="login-password" class="login-input" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Entrar</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
 </div>
 
 <!-- HEADER -->
@@ -368,6 +415,7 @@ td{padding:13px 16px;font-size:12px}
     <div class="live-lbl"><div class="live-dot"></div><span id="live-count">0 candidatos activos</span></div>
     <div class="hdr-r">
       <div class="own-av">L</div>
+      <button onclick="doLogout()" style="background:none;border:none;cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);padding:4px 8px;border-radius:6px;transition:color .15s" onmouseover="this.style.color='var(--cream)'" onmouseout="this.style.color='var(--muted)'">Salir</button>
     </div>
   </div>
 </header>
@@ -902,6 +950,39 @@ const {createClient}=supabase;
 const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const BASE_CANDIDATO_URL='https://selection.livit.design/registro';
+
+// AUTH
+async function checkAuth(){
+  const {data:{session}}=await db.auth.getSession();
+  if(session){
+    showApp();
+  }
+  // Si no hay sesión, la pantalla de login ya es visible
+}
+
+async function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const password=document.getElementById('login-password').value;
+  const errEl=document.getElementById('login-err');
+  errEl.textContent='';
+  if(!email||!password){errEl.textContent='Introduce email y contraseña';return}
+  const btn=document.querySelector('.login-btn');
+  btn.textContent='Entrando...';btn.disabled=true;
+  const {error}=await db.auth.signInWithPassword({email,password});
+  btn.textContent='Entrar';btn.disabled=false;
+  if(error){errEl.textContent='Email o contraseña incorrectos';return}
+  showApp();
+}
+
+function showApp(){
+  document.getElementById('login-screen').style.display='none';
+  init();
+}
+
+async function doLogout(){
+  await db.auth.signOut();
+  location.reload();
+}
 
 let candidatos=[],archivados=[],vacantes=[],pruebas=[],categorias=[],actual=null,actualArchivado=null,pruebaFileReady=null,pruebaTipo='pdf';
 let discMap={},pruebaMap={}; // indexed by candidato_id
@@ -1534,7 +1615,7 @@ function closeModal(id){
 function fmt(iso){if(!iso)return'—';return new Date(iso).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});}
 function toast_msg(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
 
-init();
+checkAuth();
 </script>
 </body>
 </html>
