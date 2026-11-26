@@ -563,17 +563,29 @@ td{padding:13px 16px;font-size:12px}
     <div id="view-archivo" style="display:none">
       <div class="page-header">
         <div>
-          <div class="page-title">Biblioteca de candidatos</div>
-          <div class="page-subtitle">Candidatos descartados — archivados para futura referencia</div>
+          <div class="page-title">Archivo</div>
+          <div class="page-subtitle">Candidatos descartados del proceso</div>
         </div>
+      </div>
+      <div class="filters-bar" style="margin-bottom:16px">
+        <div class="search-wrap">
+          <svg class="search-icon" width="13" height="13" fill="none" stroke="#F8EEE7" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" type="text" placeholder="Buscar por nombre o email..." oninput="filtrarArchivo()" id="search-archivo">
+        </div>
+        <select class="filter-select" id="filter-archivo-vacante" onchange="filtrarArchivo()">
+          <option value="">Todas las vacantes</option>
+        </select>
+        <select class="filter-select" id="filter-archivo-categoria" onchange="filtrarArchivo()">
+          <option value="">Todas las categorías</option>
+        </select>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Candidato</th><th>Vacante</th><th>DISC</th><th>Descartado</th><th></th></tr>
+            <tr><th>Candidato</th><th>Última vacante</th><th>Archivado</th><th>Acción</th></tr>
           </thead>
           <tbody id="tabla-archivo">
-            <tr><td colspan="5" class="loading">Cargando...</td></tr>
+            <tr><td colspan="4" class="loading">Cargando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -1142,26 +1154,44 @@ async function abrirInformeDisc(){
     </div>`).join('');
 }
 
+let archivados=[];
+
 async function loadArchivo(){
-  const{data}=await db.from('candidatos').select('*,vacantes(titulo),resultados_disc(perfil_principal,perfil_secundario)').eq('estado','descartado').order('updated_at',{ascending:false});
-  const lista=data||[];
-  document.getElementById('badge-archivo').textContent=lista.length;
+  const{data}=await db.from('candidatos').select('*,vacantes(titulo)').eq('estado','descartado').order('updated_at',{ascending:false});
+  archivados=data||[];
+  document.getElementById('badge-archivo').textContent=archivados.length;
+  // poblar filtros
+  const fv=document.getElementById('filter-archivo-vacante');
+  if(fv){const cur=fv.value;while(fv.options.length>1)fv.remove(1);vacantes.forEach(v=>fv.appendChild(new Option(v.titulo,v.id)));fv.value=cur;}
+  const fc=document.getElementById('filter-archivo-categoria');
+  if(fc){const cur=fc.value;while(fc.options.length>1)fc.remove(1);categorias.forEach(c=>fc.appendChild(new Option(c.nombre,c.id)));fc.value=cur;}
+  renderArchivo(archivados);
+}
+
+function filtrarArchivo(){
+  const q=(document.getElementById('search-archivo')?.value||'').toLowerCase();
+  const vac=document.getElementById('filter-archivo-vacante')?.value||'';
+  const cat=document.getElementById('filter-archivo-categoria')?.value||'';
+  let list=archivados;
+  if(q) list=list.filter(c=>(c.nombre||'').toLowerCase().includes(q)||(c.email||'').toLowerCase().includes(q));
+  if(vac) list=list.filter(c=>c.vacante_id===vac);
+  if(cat){const vacsEnCat=vacantes.filter(v=>v.categoria_id===cat).map(v=>v.id);list=list.filter(c=>vacsEnCat.includes(c.vacante_id));}
+  renderArchivo(list);
+}
+
+function renderArchivo(list){
   const tbody=document.getElementById('tabla-archivo');
-  if(!lista.length){
-    tbody.innerHTML='<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📚</div><div style="font-weight:800;color:var(--muted)">Sin candidatos archivados</div><p>Los candidatos descartados aparecerán aquí</p></div></td></tr>';
+  if(!list.length){
+    tbody.innerHTML='<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🗃️</div><div style="font-weight:800;color:var(--muted)">Archivo vacío</div><p>Los candidatos descartados aparecen aquí</p></div></td></tr>';
     return;
   }
-  tbody.innerHTML=lista.map(c=>{
-    const disc=c.resultados_disc?.[0];
-    const perfil=disc?`${disc.perfil_principal||''}${disc.perfil_secundario?'('+disc.perfil_secundario+')':''}`:'—';
-    return `<tr onclick="abrirCandidato('${c.id}')">
+  tbody.innerHTML=list.map(c=>`
+    <tr>
       <td><div class="td-name">${c.nombre}</div><div class="td-email">${c.email}</div></td>
       <td>${c.vacantes?`<span class="vac-tag">${c.vacantes.titulo}</span>`:'<span style="color:var(--muted2);font-size:11px">—</span>'}</td>
-      <td><span style="font-size:11px;font-weight:700;color:var(--muted)">${perfil}</span></td>
-      <td class="td-date">${fmt(c.updated_at)}</td>
-      <td><button onclick="event.stopPropagation();restaurarCandidato('${c.id}')" style="font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;border:1px solid var(--border2);background:none;color:var(--muted);cursor:pointer">Restaurar</button></td>
-    </tr>`;
-  }).join('');
+      <td class="td-date">${fmt(c.updated_at||c.created_at)}</td>
+      <td><button class="btn btn-ghost" style="font-size:10px;padding:5px 10px" onclick="abrirArchivado('${c.id}')">↩ Recuperar</button></td>
+    </tr>`).join('');
 }
 
 async function loadContratados(){
