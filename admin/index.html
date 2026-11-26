@@ -928,7 +928,7 @@ async function init(){
 async function loadCandidatos(){
   const [{data},{data:discData},{data:pruebaData}]=await Promise.all([
     db.from('candidatos').select('*,vacantes(titulo)').order('created_at',{ascending:false}),
-    db.from('resultados_disc').select('candidato_id,perfil_principal,informe_url'),
+    db.from('resultados_disc').select('candidato_id,perfil_principal'),
     db.from('pruebas_tecnicas').select('candidato_id,enunciado_url,entrega_url,biblioteca_pruebas(titulo,archivo_url,archivo_nombre)')
   ]);
   const all=data||[];
@@ -1038,10 +1038,9 @@ function renderCandidatos(list){
     const pt=pruebaMap[c.id];
     const hasDisc=['tests_completados','prueba_asignada','prueba_entregada','entrevista_tecnica','oferta'].includes(c.estado);
 
-    // Accesos rápidos
-    const discBtn=disc?(disc.informe_url
-      ?`<a href="${disc.informe_url}" target="_blank" onclick="event.stopPropagation()" title="Informe DISC" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(230,0,126,.12);border:1px solid rgba(230,0,126,.2);color:var(--pink);font-size:12px;text-decoration:none;transition:all .15s" onmouseover="this.style.background='rgba(230,0,126,.22)'" onmouseout="this.style.background='rgba(230,0,126,.12)'">D</a>`
-      :`<span title="DISC sin informe adjunto" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(230,0,126,.06);border:1px solid rgba(230,0,126,.1);color:rgba(230,0,126,.4);font-size:12px;">D</span>`)
+    // Accesos rápidos — DISC chip (sin informe por ahora)
+    const discBtn=disc
+      ?`<span title="DISC completado" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(230,0,126,.12);border:1px solid rgba(230,0,126,.2);color:var(--pink);font-size:12px;font-weight:800;">D</span>`
       :'';
 
     const pruebaUrl=pt?.biblioteca_pruebas?.archivo_url||pt?.enunciado_url||null;
@@ -1332,7 +1331,7 @@ async function abrirCandidato(id){
   }
 
   // DISC
-  const{data:disc}=await db.from('resultados_disc').select('*').eq('candidato_id',id).maybeSingle();
+  const{data:disc}=await db.from('resultados_disc').select('perfil_principal,perfil_secundario,tipo_perfil,puntuacion_d,puntuacion_i,puntuacion_s,puntuacion_c').eq('candidato_id',id).maybeSingle();
   if(disc){
     document.getElementById('m-disc-perfil').innerHTML=`<svg width="10" height="10" viewBox="0 0 24 24" fill="var(--pink)"><circle cx="12" cy="12" r="10"/></svg> Perfil ${disc.perfil_principal||''}${disc.perfil_secundario?'('+disc.perfil_secundario+')':''} — ${disc.tipo_perfil||''}`;
     document.getElementById('m-disc-bars').innerHTML=['D','I','S','C'].map(d=>`
@@ -1341,15 +1340,8 @@ async function abrirCandidato(id){
         <div class="disc-bar-bg"><div class="disc-bar-fill" style="width:${disc['puntuacion_'+d.toLowerCase()]||0}%"></div></div>
         <span class="disc-score">${disc['puntuacion_'+d.toLowerCase()]||0}</span>
       </div>`).join('');
-    // Informe DISC
-    const informeBox=document.getElementById('m-disc-informe');
-    const informeLink=document.getElementById('m-disc-informe-link');
-    if(disc.informe_url){
-      informeLink.href=disc.informe_url;
-      informeBox.style.display='block';
-    } else {
-      informeBox.style.display='none';
-    }
+    // Informe DISC (oculto hasta que exista el campo informe_url en la tabla)
+    document.getElementById('m-disc-informe').style.display='none';
   } else {
     document.getElementById('m-disc-perfil').innerHTML='<span style="opacity:.4;font-size:12px;font-weight:600">Sin completar</span>';
     document.getElementById('m-disc-bars').innerHTML='';
