@@ -1137,13 +1137,12 @@ async function crearEstado(){
   try{await db.from('estados_proceso').insert({key,label,orden:estadosPersonalizados.length});}catch(e){}
   // Añadir al select de estados del modal candidato
   const sel=document.getElementById('m-estado');
-  if(sel){const o=new Option(label,key);sel.insertBefore(o,sel.options[sel.options.length-1]);}
   const labelCand=document.getElementById('nuevo-estado-label-cand').value.trim()||label;
   labelsVisibles[key]=labelCand;
   estadosPersonalizados.push({key,label,label_candidato:labelCand,orden:estadosPersonalizados.length});
   try{await db.from('estados_proceso').insert({key,label,label_candidato:labelCand,orden:estadosPersonalizados.length});}catch(e){}
-  const sel=document.getElementById('m-estado');
-  if(sel){const o=new Option(label,key);sel.insertBefore(o,sel.options[sel.options.length-1]);}
+  const selEstado=document.getElementById('m-estado');
+  if(selEstado){const o=new Option(label,key);selEstado.insertBefore(o,selEstado.options[selEstado.options.length-1]);}
   document.getElementById('nuevo-estado-key').value='';
   document.getElementById('nuevo-estado-label').value='';
   document.getElementById('nuevo-estado-label-cand').value='';
