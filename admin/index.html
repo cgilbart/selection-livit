@@ -949,7 +949,10 @@ td{padding:13px 16px;font-size:12px}
         <div style="font-size:22px;font-weight:800;letter-spacing:-.4px;color:var(--cream)" id="di-nombre">—</div>
         <div style="font-size:12px;color:var(--muted);margin-top:3px" id="di-vacante">—</div>
       </div>
-      <button onclick="cerrarInformeDisc()" style="padding:8px 16px;background:var(--glass);border:1px solid var(--border2);border-radius:8px;color:var(--muted);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer">← Volver</button>
+      <div style="display:flex;gap:8px">
+        <button onclick="cerrarInformeDisc()" style="padding:8px 16px;background:var(--glass);border:1px solid var(--border2);border-radius:8px;color:var(--muted);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer">← Volver</button>
+        <button onclick="descargarInformeDiscPDF()" style="padding:8px 16px;background:rgba(230,0,126,.12);border:1px solid rgba(230,0,126,.2);border-radius:8px;color:var(--pink);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer">⬇ Descargar</button>
+      </div>
     </div>
 
     <!-- Perfil principal -->
@@ -1016,6 +1019,20 @@ const labels={
 
 function cerrarInformeDisc(){
   document.getElementById('disc-informe-overlay').style.display='none';
+}
+
+function descargarInformeDiscPDF(){
+  if(!actual)return;
+  const contenido=document.getElementById('disc-informe-overlay').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe DISC — ${actual.nombre}</title>
+  <style>
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:#161412;color:#F8EEE7;margin:0;padding:0}
+    button{display:none!important}
+    @media print{body{background:#fff;color:#111}}
+  </style></head><body>${contenido}</body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),600);
 }
 
 const DISC_DATA={
@@ -1268,15 +1285,17 @@ async function adminLogout(){
   location.reload();
 }
 
-let pruebaMap={};
+let pruebaMap={},discMap={};
 
 async function loadCandidatos(){
-  const [{data},{data:ptData}]=await Promise.all([
+  const [{data},{data:ptData},{data:discData}]=await Promise.all([
     db.from('candidatos').select('*,vacantes(titulo)').order('created_at',{ascending:false}),
-    db.from('pruebas_tecnicas').select('candidato_id,enunciado_url,entrega_url,biblioteca_pruebas(titulo,archivo_url,archivo_nombre)')
+    db.from('pruebas_tecnicas').select('candidato_id,enunciado_url,entrega_url,biblioteca_pruebas(titulo,archivo_url,archivo_nombre)'),
+    db.from('resultados_disc').select('candidato_id,perfil_principal')
   ]);
   candidatos=data||[];
   pruebaMap={};(ptData||[]).forEach(p=>{pruebaMap[p.candidato_id]=p;});
+  discMap={};(discData||[]).forEach(d=>{discMap[d.candidato_id]=true;});
   const activos=candidatos.filter(c=>c.estado!=='descartado'&&c.estado!=='contratado');
   renderCandidatos(activos);
   updateStats(activos);
@@ -1316,8 +1335,11 @@ function renderCandidatos(list){
   tbody.innerHTML=list.map(c=>{
     const pt=pruebaMap[c.id];
     const entregaUrl=pt?.entrega_url||null;
+    const tieneDisc=discMap[c.id];
     const discBtn=hasDisc(c.estado)
-      ?`<button onclick="event.stopPropagation();abrirCandidatoYVerDisc('${c.id}')" title="Ver informe DISC" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(230,0,126,.12);border:1px solid rgba(230,0,126,.2);color:var(--pink);font-size:10px;font-weight:800;cursor:pointer;font-family:var(--font);transition:background .15s" onmouseover="this.style.background='rgba(230,0,126,.22)'" onmouseout="this.style.background='rgba(230,0,126,.12)'">D</button>`
+      ?(tieneDisc
+        ?`<button onclick="event.stopPropagation();abrirCandidatoYVerDisc('${c.id}')" title="Ver informe DISC" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(230,0,126,.12);border:1px solid rgba(230,0,126,.2);color:var(--pink);font-size:10px;font-weight:800;cursor:pointer;font-family:var(--font);transition:background .15s" onmouseover="this.style.background='rgba(230,0,126,.22)'" onmouseout="this.style.background='rgba(230,0,126,.12)'">D</button>`
+        :`<span title="DISC pendiente" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted2);font-size:10px;font-weight:800;">D</span>`)
       :'';
     const ptBtn=entregaUrl
       ?`<a href="${entregaUrl}" target="_blank" onclick="event.stopPropagation()" title="Ver entrega del candidato" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);color:var(--purple);font-size:12px;text-decoration:none;transition:background .15s" onmouseover="this.style.background='rgba(167,139,250,.2)'" onmouseout="this.style.background='rgba(167,139,250,.1)'">📤</a>`
