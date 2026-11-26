@@ -648,9 +648,10 @@ td{padding:13px 16px;font-size:12px}
         <div class="ajustes-title">Estados del proceso</div>
         <div class="ajustes-sub">Etiquetas y colores que definen las fases del pipeline de selección.</div>
         <div id="lista-estados"></div>
-        <div class="add-cat-form" style="margin-top:16px">
-          <input type="text" id="nuevo-estado-key" class="form-input" placeholder="Clave (ej. entrevista_hr)" style="flex:1;text-transform:lowercase" oninput="this.value=this.value.toLowerCase().replace(/ /g,'_')">
-          <input type="text" id="nuevo-estado-label" class="form-input" placeholder="Etiqueta (ej. Entrevista HR)" style="flex:1">
+        <div class="add-cat-form" style="margin-top:16px;flex-wrap:wrap">
+          <input type="text" id="nuevo-estado-key" class="form-input" placeholder="Clave (ej. entrevista_hr)" style="flex:1;min-width:140px;text-transform:lowercase" oninput="this.value=this.value.toLowerCase().replace(/ /g,'_')">
+          <input type="text" id="nuevo-estado-label" class="form-input" placeholder="Etiqueta admin" style="flex:1;min-width:120px">
+          <input type="text" id="nuevo-estado-label-cand" class="form-input" placeholder="Lo que ve el candidato" style="flex:1;min-width:140px">
           <button class="btn btn-primary" onclick="crearEstado()" style="flex-shrink:0">Añadir</button>
         </div>
       </div>
@@ -673,17 +674,22 @@ td{padding:13px 16px;font-size:12px}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px">
       <div class="field-block">
         <div class="field-lbl">Email</div>
-        <div class="field-val" id="m-email">—</div>
+        <input class="modal-select" type="email" id="m-email" placeholder="email@ejemplo.com" style="margin-top:0;font-weight:500">
       </div>
       <div class="field-block">
         <div class="field-lbl">Teléfono</div>
-        <div class="field-val" id="m-tel">—</div>
+        <input class="modal-select" type="text" id="m-tel" placeholder="+34 600 000 000" style="margin-top:0;font-weight:500">
       </div>
     </div>
 
     <div class="field-block">
+      <div class="field-lbl">Nombre completo</div>
+      <input class="modal-select" type="text" id="m-nombre-edit" placeholder="Nombre completo" style="margin-top:0;font-weight:500">
+    </div>
+
+    <div class="field-block">
       <div class="field-lbl">LinkedIn</div>
-      <div id="m-linkedin">—</div>
+      <input class="modal-select" type="url" id="m-linkedin-edit" placeholder="https://linkedin.com/in/..." style="margin-top:0;font-weight:500">
     </div>
 
     <div class="field-block">
@@ -723,12 +729,13 @@ td{padding:13px 16px;font-size:12px}
       </div>
       <div class="disc-bars" id="m-disc-bars"></div>
       <div id="m-disc-informe" style="display:none;margin-top:10px">
-        <a id="m-disc-informe-link" href="#" target="_blank" class="cv-exists" style="text-decoration:none;margin-top:0">
+        <div class="cv-exists" style="margin-top:0">
           <div class="cv-exists-name">📊 <span>Informe DISC completo</span></div>
           <div class="cv-exists-actions">
-            <span class="cv-action-btn cv-btn-dl">Descargar</span>
+            <button class="cv-action-btn cv-btn-dl" onclick="verInformeDisc()">Ver informe</button>
+            <button class="cv-action-btn cv-btn-dl" onclick="descargarInformeDisc()">Descargar</button>
           </div>
-        </a>
+        </div>
       </div>
     </div>
 
@@ -958,7 +965,7 @@ td{padding:13px 16px;font-size:12px}
 const SUPABASE_URL='https://tdotlurmytvcdgmlmecc.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkb3RsdXJteXR2Y2RnbWxtZWNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1MjAyOTMsImV4cCI6MjEwMjA5NjI5M30.GWMQV3Oz0X5oEe_-inidTAg1VBgHbQD6r23ckZXMCc4';
 const {createClient}=supabase;
-const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=createClient(SUPABASE_URL,SUPABASE_KEY,{global:{headers:{'apikey':SUPABASE_KEY}}});
 
 const BASE_CANDIDATO_URL='https://selection.livit.design/registro';
 
@@ -1071,37 +1078,50 @@ async function loadEstados(){
   renderEstados();
 }
 
+// labels para candidato (lo que ve en su panel)
+const labelsVisibles={
+  preseleccionado:'En revisión',
+  perfil_incompleto:'Completa tu perfil',
+  tests_completados:'Perfil completado',
+  prueba_asignada:'Prueba asignada',
+  prueba_entregada:'Prueba entregada',
+  entrevista_tecnica:'Entrevista técnica',
+  oferta:'¡Oferta recibida!',
+  descartado:'Proceso cerrado'
+};
+
 function renderEstados(){
   const el=document.getElementById('lista-estados');
   if(!el)return;
   const entries=estadosPersonalizados.length>0
     ?estadosPersonalizados
-    :Object.entries(labels).filter(([k])=>k!=='descartado').map(([key,label],i)=>({key,label,orden:i}));
-  if(!entries.length){el.innerHTML='<div style="color:var(--muted2);font-size:12px;padding:12px 0">Sin estados personalizados.</div>';return;}
-  el.innerHTML=entries.map(e=>`
-    <div class="categoria-row">
-      <div class="categoria-info">
-        <span class="categoria-prefijo" style="background:rgba(255,255,255,.06);color:var(--muted)">${e.key}</span>
-        <span class="categoria-nombre" id="estado-label-${e.key}">${e.label}</span>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center">
-        <input type="text" value="${e.label}" style="background:var(--surface);border:1px solid var(--border2);border-radius:7px;padding:4px 8px;font-family:var(--font);font-size:11px;font-weight:600;color:var(--cream);outline:none;width:140px" id="estado-edit-${e.key}" onkeydown="if(event.key==='Enter')guardarEstado('${e.key}')">
-        <button class="btn btn-ghost" style="font-size:10px;padding:4px 10px" onclick="guardarEstado('${e.key}')">Guardar</button>
-      </div>
-    </div>`).join('');
+    :Object.entries(labels).map(([key,label],i)=>({key,label,orden:i,label_candidato:labelsVisibles[key]||label}));
+  if(!entries.length){el.innerHTML='<div style="color:var(--muted2);font-size:12px;padding:12px 0">Sin estados.</div>';return;}
+  el.innerHTML=`
+    <div style="display:grid;grid-template-columns:120px 1fr 1fr 80px;gap:8px;padding:6px 14px;margin-bottom:4px">
+      <span style="font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted2)">Clave</span>
+      <span style="font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted2)">Etiqueta admin</span>
+      <span style="font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted2)">Lo que ve el candidato</span>
+      <span></span>
+    </div>
+    ${entries.map(e=>`
+    <div class="categoria-row" style="display:grid;grid-template-columns:120px 1fr 1fr 80px;gap:8px;align-items:center">
+      <span class="categoria-prefijo" style="background:rgba(255,255,255,.06);color:var(--muted);font-size:9px">${e.key}</span>
+      <input type="text" value="${e.label||''}" id="estado-edit-${e.key}" style="background:var(--bg2);border:1px solid var(--border2);border-radius:7px;padding:5px 8px;font-family:var(--font);font-size:11px;font-weight:600;color:var(--cream);outline:none;width:100%" onkeydown="if(event.key==='Enter')guardarEstado('${e.key}')">
+      <input type="text" value="${e.label_candidato||e.label||''}" id="estado-cand-${e.key}" style="background:var(--bg2);border:1px solid rgba(90,170,232,.2);border-radius:7px;padding:5px 8px;font-family:var(--font);font-size:11px;font-weight:600;color:var(--blue);outline:none;width:100%" onkeydown="if(event.key==='Enter')guardarEstado('${e.key}')">
+      <button class="btn btn-ghost" style="font-size:10px;padding:4px 8px;width:100%" onclick="guardarEstado('${e.key}')">Guardar</button>
+    </div>`).join('')}`;
 }
 
 async function guardarEstado(key){
-  const input=document.getElementById(`estado-edit-${key}`);
-  const newLabel=input?.value.trim();
+  const newLabel=document.getElementById(`estado-edit-${key}`)?.value.trim();
+  const newLabelCand=document.getElementById(`estado-cand-${key}`)?.value.trim();
   if(!newLabel)return;
-  // Actualizar label local
   labels[key]=newLabel;
-  // Intentar guardar en BD si la tabla existe
+  if(newLabelCand)labelsVisibles[key]=newLabelCand;
   try{
-    await db.from('estados_proceso').upsert({key,label:newLabel},{onConflict:'key'});
+    await db.from('estados_proceso').upsert({key,label:newLabel,label_candidato:newLabelCand||newLabel},{onConflict:'key'});
   }catch(e){}
-  // Re-render tabla candidatos para reflejar nuevo label
   renderCandidatos(candidatos);
   renderArchivo(archivados);
   toast_msg(`Estado "${key}" actualizado`);
@@ -1118,8 +1138,15 @@ async function crearEstado(){
   // Añadir al select de estados del modal candidato
   const sel=document.getElementById('m-estado');
   if(sel){const o=new Option(label,key);sel.insertBefore(o,sel.options[sel.options.length-1]);}
+  const labelCand=document.getElementById('nuevo-estado-label-cand').value.trim()||label;
+  labelsVisibles[key]=labelCand;
+  estadosPersonalizados.push({key,label,label_candidato:labelCand,orden:estadosPersonalizados.length});
+  try{await db.from('estados_proceso').insert({key,label,label_candidato:labelCand,orden:estadosPersonalizados.length});}catch(e){}
+  const sel=document.getElementById('m-estado');
+  if(sel){const o=new Option(label,key);sel.insertBefore(o,sel.options[sel.options.length-1]);}
   document.getElementById('nuevo-estado-key').value='';
   document.getElementById('nuevo-estado-label').value='';
+  document.getElementById('nuevo-estado-label-cand').value='';
   renderEstados();
   toast_msg(`Estado "${label}" creado`);
 }
@@ -1471,11 +1498,12 @@ async function abrirCandidato(id){
   if(!actual)return;
   const c=actual;
   document.getElementById('m-nombre').textContent=c.nombre;
+  document.getElementById('m-nombre-edit').value=c.nombre||'';
   document.getElementById('m-vacante-label').textContent=c.vacantes?.titulo||vacantes.find(v=>v.id===c.vacante_id)?.titulo||'Sin vacante asignada';
-  document.getElementById('m-email').textContent=c.email;
-  document.getElementById('m-tel').textContent=c.telefono||'—';
+  document.getElementById('m-email').value=c.email||'';
+  document.getElementById('m-tel').value=c.telefono||'';
+  document.getElementById('m-linkedin-edit').value=c.linkedin||'';
   document.getElementById('m-presentacion').textContent=c.presentacion||'—';
-  document.getElementById('m-linkedin').innerHTML=c.linkedin?`<a class="field-link" href="${c.linkedin}" target="_blank">↗ Ver perfil</a>`:'<span style="color:var(--muted2);font-size:12px">—</span>';
   document.getElementById('m-estado').value=c.estado;
   document.getElementById('m-notas').value=c.notas_internas||'';
   poblarSelectVacantes();
@@ -1494,7 +1522,7 @@ async function abrirCandidato(id){
   }
 
   // DISC
-  const{data:disc}=await db.from('resultados_disc').select('perfil_principal,perfil_secundario,tipo_perfil,puntuacion_d,puntuacion_i,puntuacion_s,puntuacion_c').eq('candidato_id',id).maybeSingle();
+  const{data:disc}=await db.from('resultados_disc').select('perfil_principal,perfil_secundario,tipo_perfil,puntuacion_d,puntuacion_i,puntuacion_s,puntuacion_c,informe_html').eq('candidato_id',id).maybeSingle();
   if(disc){
     document.getElementById('m-disc-perfil').innerHTML=`<svg width="10" height="10" viewBox="0 0 24 24" fill="var(--pink)"><circle cx="12" cy="12" r="10"/></svg> Perfil ${disc.perfil_principal||''}${disc.perfil_secundario?'('+disc.perfil_secundario+')':''} — ${disc.tipo_perfil||''}`;
     document.getElementById('m-disc-bars').innerHTML=['D','I','S','C'].map(d=>`
@@ -1503,8 +1531,14 @@ async function abrirCandidato(id){
         <div class="disc-bar-bg"><div class="disc-bar-fill" style="width:${disc['puntuacion_'+d.toLowerCase()]||0}%"></div></div>
         <span class="disc-score">${disc['puntuacion_'+d.toLowerCase()]||0}</span>
       </div>`).join('');
-    // Informe DISC (oculto hasta que exista el campo informe_url en la tabla)
-    document.getElementById('m-disc-informe').style.display='none';
+    // Informe DISC desde informe_html
+    const informeBox=document.getElementById('m-disc-informe');
+    if(disc.informe_html){
+      actual._informe_html=disc.informe_html;
+      informeBox.style.display='block';
+    } else {
+      informeBox.style.display='none';
+    }
   } else {
     document.getElementById('m-disc-perfil').innerHTML='<span style="opacity:.4;font-size:12px;font-weight:600">Sin completar</span>';
     document.getElementById('m-disc-bars').innerHTML='';
@@ -1630,9 +1664,19 @@ async function guardar(){
   const notas=document.getElementById('m-notas').value;
   const vacId=document.getElementById('m-vacante-select').value||null;
   const anterior=actual.estado;
-  const{error}=await db.from('candidatos').update({estado:nuevoEstado,notas_internas:notas,vacante_id:vacId,updated_at:new Date().toISOString()}).eq('id',actual.id);
+  const nombre=document.getElementById('m-nombre-edit').value.trim()||actual.nombre;
+  const email=document.getElementById('m-email').value.trim()||actual.email;
+  const telefono=document.getElementById('m-tel').value.trim()||null;
+  const linkedin=document.getElementById('m-linkedin-edit').value.trim()||null;
+  const{error}=await db.from('candidatos').update({
+    nombre,email,telefono,linkedin,
+    estado:nuevoEstado,notas_internas:notas,vacante_id:vacId,
+    updated_at:new Date().toISOString()
+  }).eq('id',actual.id);
   if(error){toast_msg('Error al guardar');return}
   if(nuevoEstado!==anterior){await db.from('historial_estados').insert({candidato_id:actual.id,estado_anterior:anterior,estado_nuevo:nuevoEstado,cambiado_por:'Lucía'});}
+  // Actualizar nombre en header del modal
+  document.getElementById('m-nombre').textContent=nombre;
   toast_msg('Cambios guardados');closeModal('modal-cand');await loadCandidatos();
 }
 
@@ -1693,6 +1737,24 @@ function closeModal(id){
 ['modal-cand','modal-nuevo','modal-vacante','modal-prueba-nueva','modal-archivado'].forEach(id=>{
   document.getElementById(id).addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal(id)});
 });
+
+function verInformeDisc(){
+  if(!actual?._informe_html)return;
+  const w=window.open('','_blank');
+  w.document.write(actual._informe_html);
+  w.document.close();
+}
+
+function descargarInformeDisc(){
+  if(!actual?._informe_html)return;
+  const blob=new Blob([actual._informe_html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`informe-disc-${actual.nombre.replace(/\s+/g,'-').toLowerCase()}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 function fmt(iso){if(!iso)return'—';return new Date(iso).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});}
 function toast_msg(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
