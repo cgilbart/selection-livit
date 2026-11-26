@@ -1824,7 +1824,7 @@ async function crearCandidato(){
   const email=document.getElementById('n-email').value.trim();
   const tel=document.getElementById('n-tel').value.trim();
   const vac=document.getElementById('n-vacante').value||null;
-  if(!nombre||!email){toast_msg('Nombre y email son obligatorios');return}
+  if(!nombre){toast_msg('El nombre es obligatorio');return}
   const token=crypto.randomUUID();
   const expires=new Date(Date.now() + 30*24*60*60*1000).toISOString();
   const{data:nuevo,error}=await db.from('candidatos').insert({nombre,email,telefono:tel||null,vacante_id:vac,estado:'preseleccionado',magic_token:token,magic_token_expires_at:expires}).select().single();
