@@ -589,7 +589,7 @@ td{padding:13px 16px;font-size:12px}
             <tr><th>Candidato</th><th>Última vacante</th><th>Archivado</th><th>Valoración</th><th>Acción</th></tr>
           </thead>
           <tbody id="tabla-archivo">
-            <tr><td colspan="4" class="loading">Cargando...</td></tr>
+            <tr><td colspan="5" class="loading">Cargando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -795,32 +795,61 @@ td{padding:13px 16px;font-size:12px}
     <div class="modal-header">
       <div>
         <div class="modal-name" id="ma-nombre">—</div>
-        <div class="modal-role" style="color:var(--red)">Candidato archivado</div>
+        <div class="modal-role" id="ma-subtitulo" style="color:var(--red)">Candidato archivado</div>
       </div>
       <button class="modal-close" onclick="closeModal('modal-archivado')">✕</button>
     </div>
+
+    <!-- Info básica -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px">
       <div class="field-block">
         <div class="field-lbl">Email</div>
-        <div class="field-val" id="ma-email">—</div>
+        <div class="field-val" id="ma-email" style="font-size:12px">—</div>
       </div>
       <div class="field-block">
         <div class="field-lbl">Teléfono</div>
-        <div class="field-val" id="ma-tel">—</div>
+        <div class="field-val" id="ma-tel" style="font-size:12px">—</div>
       </div>
     </div>
     <div class="field-block">
-      <div class="field-lbl">Notas internas</div>
-      <div class="field-val" id="ma-notas" style="font-size:12px;line-height:1.6">—</div>
+      <div class="field-lbl">Categoría</div>
+      <div class="field-val" id="ma-categoria" style="font-size:12px">—</div>
     </div>
-    <hr class="divider">
+
+    <!-- Valoración apto/no apto editable -->
     <div class="field-block">
-      <div class="field-lbl">Recuperar candidato — asignar a vacante</div>
+      <div class="field-lbl">Valoración</div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button type="button" id="ma-apto-si" onclick="setAptoArchivado(true)" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(74,200,130,.25);background:rgba(74,200,130,.08);color:var(--green);font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer;transition:all .15s">✓ Apto</button>
+        <button type="button" id="ma-apto-no" onclick="setAptoArchivado(false)" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,82,82,.2);background:rgba(255,82,82,.06);color:var(--red);font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer;transition:all .15s">✕ No apto</button>
+        <button type="button" onclick="setAptoArchivado(null)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--glass);color:var(--muted2);font-family:var(--font);font-size:11px;cursor:pointer">—</button>
+      </div>
+    </div>
+
+    <!-- Notas y comentarios -->
+    <div class="field-block">
+      <div class="field-lbl">Notas internas</div>
+      <textarea class="modal-textarea" id="ma-notas" placeholder="Notas del proceso..." style="font-size:12px;min-height:60px"></textarea>
+    </div>
+    <div class="field-block">
+      <div class="field-lbl">Comentarios</div>
+      <textarea class="modal-textarea" id="ma-comentarios" placeholder="Fuente, contexto, observaciones..." style="font-size:12px;min-height:60px"></textarea>
+    </div>
+    <button class="save-btn" style="background:rgba(255,255,255,.07);color:var(--muted);box-shadow:none;border:1px solid var(--border2);margin-bottom:16px" onclick="guardarArchivado()">Guardar cambios</button>
+
+    <hr class="divider">
+
+    <!-- Acciones -->
+    <div class="field-block">
+      <div class="field-lbl">Vacante para recuperar / contratar</div>
       <select class="modal-select" id="ma-vacante-recuperar" style="margin-top:0">
         <option value="">Sin vacante asignada</option>
       </select>
     </div>
-    <button class="save-btn" onclick="recuperarCandidato()">↩ Recuperar candidato</button>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="save-btn" style="flex:1" onclick="recuperarCandidato()">↩ Recuperar al proceso</button>
+      <button class="save-btn" style="flex:1;background:linear-gradient(135deg,rgba(74,200,130,.8),rgba(74,200,130,.6))" onclick="contratarDesdeArchivo()">✓ Contratar</button>
+    </div>
   </div>
 </div>
 
@@ -1210,7 +1239,7 @@ function filtrarArchivo(){
 function renderArchivo(list){
   const tbody=document.getElementById('tabla-archivo');
   if(!list.length){
-    tbody.innerHTML='<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🗃️</div><div style="font-weight:800;color:var(--muted)">Archivo vacío</div><p>Los candidatos descartados aparecen aquí</p></div></td></tr>';
+    tbody.innerHTML='<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🗃️</div><div style="font-weight:800;color:var(--muted)">Archivo vacío</div><p>Los candidatos descartados aparecen aquí</p></div></td></tr>';
     return;
   }
   tbody.innerHTML=list.map(c=>{
@@ -1994,12 +2023,65 @@ function abrirArchivado(id){
   if(!actualArchivado)return;
   const c=actualArchivado;
   document.getElementById('ma-nombre').textContent=c.nombre;
-  document.getElementById('ma-email').textContent=c.email;
+  document.getElementById('ma-email').textContent=c.email||'—';
   document.getElementById('ma-tel').textContent=c.telefono||'—';
-  document.getElementById('ma-notas').textContent=c.notas_internas||'Sin notas';
+  document.getElementById('ma-notas').value=c.notas_internas||'';
+  document.getElementById('ma-comentarios').value=c.comentarios||'';
+  // Categoría
+  const cat=categorias.find(x=>x.id===c.categoria_id);
+  document.getElementById('ma-categoria').textContent=cat?`${cat.prefijo} — ${cat.nombre}`:'—';
+  // Subtítulo con vacante
+  const vacTxt=c.vacantes?.titulo||vacantes.find(v=>v.id===c.vacante_id)?.titulo||null;
+  document.getElementById('ma-subtitulo').textContent=vacTxt?`Archivado · ${vacTxt}`:'Candidato archivado';
+  // Valoración
+  _aptoArchivadoVal=c.apto_archivo??null;
+  _renderAptoArchivado();
   poblarSelectVacantes();
   document.getElementById('ma-vacante-recuperar').value=c.vacante_id||'';
   document.getElementById('modal-archivado').classList.add('open');
+}
+
+let _aptoArchivadoVal=null;
+function _renderAptoArchivado(){
+  const si=document.getElementById('ma-apto-si');
+  const no=document.getElementById('ma-apto-no');
+  if(!si||!no)return;
+  si.style.opacity=_aptoArchivadoVal===true?'1':'.45';
+  si.style.borderColor=_aptoArchivadoVal===true?'rgba(74,200,130,.6)':'rgba(74,200,130,.25)';
+  no.style.opacity=_aptoArchivadoVal===false?'1':'.45';
+  no.style.borderColor=_aptoArchivadoVal===false?'rgba(255,82,82,.5)':'rgba(255,82,82,.2)';
+}
+function setAptoArchivado(val){
+  _aptoArchivadoVal=val;
+  _renderAptoArchivado();
+}
+
+async function guardarArchivado(){
+  if(!actualArchivado)return;
+  const notas=document.getElementById('ma-notas').value.trim()||null;
+  const comentarios=document.getElementById('ma-comentarios').value.trim()||null;
+  const{error}=await db.from('candidatos').update({notas_internas:notas,comentarios,apto_archivo:_aptoArchivadoVal,updated_at:new Date().toISOString()}).eq('id',actualArchivado.id);
+  if(error){toast_msg('Error al guardar');return}
+  actualArchivado={...actualArchivado,notas_internas:notas,comentarios,apto_archivo:_aptoArchivadoVal};
+  archivados=archivados.map(c=>c.id===actualArchivado.id?actualArchivado:c);
+  filtrarArchivo();
+  toast_msg('Cambios guardados');
+}
+
+async function contratarDesdeArchivo(){
+  if(!actualArchivado)return;
+  const vacId=document.getElementById('ma-vacante-recuperar').value||null;
+  if(!confirm(`¿Marcar a ${actualArchivado.nombre} como contratado?`))return;
+  const{error}=await db.from('candidatos').update({estado:'contratado',vacante_id:vacId,updated_at:new Date().toISOString()}).eq('id',actualArchivado.id);
+  if(error){toast_msg('Error al contratar');return}
+  await db.from('historial_estados').insert({candidato_id:actualArchivado.id,estado_anterior:'descartado',estado_nuevo:'contratado',cambiado_por:'Lucía'});
+  if(vacId){await db.from('vacantes').update({estado:'cerrada'}).eq('id',vacId);}
+  toast_msg('¡Contratado! — vacante cerrada automáticamente');
+  closeModal('modal-archivado');
+  actualArchivado=null;
+  await loadCandidatos();
+  await loadArchivo();
+  showView('contratados');
 }
 
 async function recuperarCandidato(){
