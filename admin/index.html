@@ -769,8 +769,14 @@ td{padding:13px 16px;font-size:12px}
     </div>
     <div class="form-field">
       <label class="form-lbl">Vacante</label>
-      <select id="n-vacante" class="modal-select" style="margin-top:0">
+      <select id="n-vacante" class="modal-select" style="margin-top:0" onchange="sincronizarCategoria()">
         <option value="">Sin asignar</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label class="form-lbl">Categoría</label>
+      <select id="n-categoria" class="modal-select" style="margin-top:0">
+        <option value="">Sin categoría</option>
       </select>
     </div>
     <button class="save-btn" onclick="crearCandidato()">Crear candidato</button>
@@ -1824,14 +1830,16 @@ async function crearCandidato(){
   const email=document.getElementById('n-email').value.trim();
   const tel=document.getElementById('n-tel').value.trim();
   const vac=document.getElementById('n-vacante').value||null;
+  const cat=document.getElementById('n-categoria').value||null;
   if(!nombre){toast_msg('El nombre es obligatorio');return}
   const token=crypto.randomUUID();
   const expires=new Date(Date.now() + 30*24*60*60*1000).toISOString();
-  const{data:nuevo,error}=await db.from('candidatos').insert({nombre,email,telefono:tel||null,vacante_id:vac,estado:'preseleccionado',magic_token:token,magic_token_expires_at:expires}).select().single();
+  const{data:nuevo,error}=await db.from('candidatos').insert({nombre,email:email||null,telefono:tel||null,vacante_id:vac,categoria_id:cat,estado:'preseleccionado',magic_token:token,magic_token_expires_at:expires}).select().single();
   if(error){toast_msg(error.message.includes('unique')?'Este email ya existe':'Error al crear candidato');return}
   toast_msg('Candidato creado — copia su enlace de acceso desde la ficha');
   closeModal('modal-nuevo');
   ['n-nombre','n-email','n-tel'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('n-categoria').value='';
   document.getElementById('n-vacante').value='';
   await loadCandidatos();
 }
@@ -2078,10 +2086,25 @@ function renderCategorias(){
 }
 
 function poblarSelectCategorias(){
-  const sel=document.getElementById('v-categoria');
-  if(!sel)return;
-  while(sel.options.length>1)sel.remove(1);
-  categorias.forEach(c=>{sel.appendChild(new Option(c.nombre,c.id))});
+  ['v-categoria','n-categoria'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(!sel)return;
+    const cur=sel.value;
+    while(sel.options.length>1)sel.remove(1);
+    categorias.forEach(c=>sel.appendChild(new Option(c.nombre,c.id)));
+    sel.value=cur;
+  });
+}
+
+function sincronizarCategoria(){
+  const vacId=document.getElementById('n-vacante').value;
+  const catSel=document.getElementById('n-categoria');
+  if(!catSel)return;
+  if(vacId){
+    const vac=vacantes.find(v=>v.id===vacId);
+    if(vac?.categoria_id){catSel.value=vac.categoria_id;return;}
+  }
+  catSel.value='';
 }
 
 async function crearCategoria(){
