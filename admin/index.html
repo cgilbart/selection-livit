@@ -550,10 +550,10 @@ td{padding:13px 16px;font-size:12px}
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Candidato</th><th>Vacante</th><th>Perfil DISC</th><th>Contratado</th></tr>
+            <tr><th>Candidato</th><th>Categoría</th><th>Vacante</th><th>Contratado</th><th>Valoración</th><th></th></tr>
           </thead>
           <tbody id="tabla-contratados">
-            <tr><td colspan="4" class="loading">Cargando...</td></tr>
+            <tr><td colspan="6" class="loading">Cargando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -1268,22 +1268,35 @@ function renderArchivo(list){
 }
 
 async function loadContratados(){
-  const{data}=await db.from('candidatos').select('*,vacantes(titulo),resultados_disc(perfil_principal,perfil_secundario)').eq('estado','contratado').order('updated_at',{ascending:false});
+  const{data}=await db.from('candidatos').select('*,vacantes(titulo)').eq('estado','contratado').order('updated_at',{ascending:false});
   const lista=data||[];
   document.getElementById('badge-contratados').textContent=lista.length;
   const tbody=document.getElementById('tabla-contratados');
   if(!lista.length){
-    tbody.innerHTML='<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🎉</div><div style="font-weight:800;color:var(--muted)">Sin contratados aún</div><p>Los candidatos contratados aparecerán aquí</p></div></td></tr>';
+    tbody.innerHTML='<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🎉</div><div style="font-weight:800;color:var(--muted)">Sin contratados aún</div><p>Los candidatos contratados aparecerán aquí</p></div></td></tr>';
     return;
   }
   tbody.innerHTML=lista.map(c=>{
-    const disc=c.resultados_disc?.[0];
-    const perfil=disc?`${disc.perfil_principal||''}${disc.perfil_secundario?'('+disc.perfil_secundario+')':''}`:'—';
-    return `<tr onclick="abrirCandidato('${c.id}')">
-      <td><div class="td-name">${c.nombre}</div><div class="td-email">${c.email}</div></td>
+    const cat=categorias.find(x=>x.id===c.categoria_id);
+    const catHtml=cat?`<span class="categoria-prefijo" style="font-size:9px">${cat.prefijo}</span>`:'<span style="color:var(--muted2);font-size:11px">—</span>';
+    const apto=c.apto_archivo;
+    const aptoHtml=apto===true
+      ?`<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:rgba(74,200,130,.15);border:1px solid rgba(74,200,130,.3);color:var(--green);font-size:10px;font-weight:800">✓ Apto</span>`
+      :apto===false
+      ?`<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.25);color:var(--red);font-size:10px;font-weight:800">✕ No apto</span>`
+      :'<span style="color:var(--muted2);font-size:11px">—</span>';
+    return `<tr onclick="abrirCandidato('${c.id}')" style="cursor:pointer">
+      <td><div class="td-name">${c.nombre}</div><div class="td-email">${c.email||''}</div></td>
+      <td>${catHtml}</td>
       <td>${c.vacantes?`<span class="vac-tag">${c.vacantes.titulo}</span>`:'<span style="color:var(--muted2);font-size:11px">—</span>'}</td>
-      <td><span style="font-size:11px;font-weight:700;color:var(--pink)">${perfil}</span></td>
       <td class="td-date">${fmt(c.updated_at)}</td>
+      <td>${aptoHtml}</td>
+      <td onclick="event.stopPropagation()" style="white-space:nowrap">
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-ghost" style="font-size:10px;padding:5px 10px;color:var(--amber);border-color:rgba(255,202,40,.25)" onclick="bajaContratado('${c.id}','${c.nombre}','prueba')">⚠ P. prueba</button>
+          <button class="btn btn-ghost" style="font-size:10px;padding:5px 10px;color:var(--muted)" onclick="bajaContratado('${c.id}','${c.nombre}','baja')">↩ Baja</button>
+        </div>
+      </td>
     </tr>`;
   }).join('');
 }
@@ -2323,6 +2336,32 @@ function openNuevoCandidato(){
   document.getElementById('n-archivo-mode').value='';
   document.getElementById('modal-nuevo-title').textContent='Nuevo candidato';
   document.getElementById('modal-nuevo').classList.add('open');
+}
+
+async function bajaContratado(id,nombre,tipo){
+  const msgs={
+    prueba:`¿Marcar a ${nombre} como no superado el período de prueba? Pasará al archivo.`,
+    baja:`¿Registrar la baja voluntaria de ${nombre}? Pasará al archivo.`
+  };
+  const notas={
+    prueba:'No superó el período de prueba',
+    baja:'Baja voluntaria'
+  };
+  if(!confirm(msgs[tipo]))return;
+  const{error}=await db.from('candidatos').update({
+    estado:'descartado',
+    notas_internas:notas[tipo],
+    updated_at:new Date().toISOString()
+  }).eq('id',id);
+  if(error){toast_msg('Error al registrar la baja');return}
+  await db.from('historial_estados').insert({
+    candidato_id:id,estado_anterior:'contratado',estado_nuevo:'descartado',
+    cambiado_por:'Lucía',notas:notas[tipo]
+  });
+  toast_msg(tipo==='prueba'?'Período de prueba no superado — movido al archivo':'Baja registrada — movido al archivo');
+  await loadCandidatos();
+  loadContratados();
+  await loadArchivo();
 }
 
 async function accionRapidaArchivoRecuperar(id){
