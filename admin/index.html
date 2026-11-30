@@ -739,11 +739,6 @@ td{padding:13px 16px;font-size:12px}
       <textarea class="modal-textarea" id="m-notas" placeholder="Impresiones de la llamada, puntos a explorar en entrevista..."></textarea>
     </div>
 
-    <div class="field-block">
-      <div class="field-lbl">Comentarios</div>
-      <textarea class="modal-textarea" id="m-comentarios" placeholder="Fuente, contexto, observaciones adicionales..."></textarea>
-    </div>
-
     <button class="save-btn" onclick="guardar()">Guardar cambios</button>
     <button class="reinvitar-btn" onclick="copiarEnlace()">🔗 Copiar enlace de acceso</button>
     <button class="reinvitar-btn" style="color:var(--red);border-color:rgba(255,82,82,.2);margin-top:4px" onclick="borrarCandidato()">🗑 Eliminar candidato permanentemente</button>
@@ -789,19 +784,6 @@ td{padding:13px 16px;font-size:12px}
         <option value="">Sin categoría</option>
       </select>
     </div>
-    <div class="form-field">
-      <label class="form-lbl">Comentarios internos</label>
-      <textarea id="n-comentarios" class="modal-textarea" placeholder="Notas sobre el candidato, fuente, impresión inicial..."></textarea>
-    </div>
-    <div class="form-field" id="n-apto-field" style="display:none">
-      <label class="form-lbl">Valoración</label>
-      <div style="display:flex;gap:8px;margin-top:4px">
-        <button type="button" id="n-apto-si" onclick="setAptoNuevo(true)" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(74,200,130,.25);background:rgba(74,200,130,.08);color:var(--green);font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer">✓ Apto</button>
-        <button type="button" id="n-apto-no" onclick="setAptoNuevo(false)" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,82,82,.2);background:rgba(255,82,82,.06);color:var(--red);font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer">✕ No apto</button>
-        <button type="button" onclick="setAptoNuevo(null)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--glass);color:var(--muted2);font-family:var(--font);font-size:11px;cursor:pointer">—</button>
-      </div>
-      <input type="hidden" id="n-apto-value" value="">
-    </div>
     <button class="save-btn" onclick="crearCandidato()">Crear candidato</button>
   </div>
 </div>
@@ -817,6 +799,8 @@ td{padding:13px 16px;font-size:12px}
       </div>
       <button class="modal-close" onclick="closeModal('modal-archivado')">✕</button>
     </div>
+
+    <!-- Info básica -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px">
       <div class="field-block">
         <div class="field-lbl">Email</div>
@@ -831,6 +815,8 @@ td{padding:13px 16px;font-size:12px}
       <div class="field-lbl">Categoría</div>
       <div class="field-val" id="ma-categoria" style="font-size:12px">—</div>
     </div>
+
+    <!-- Valoración apto/no apto editable -->
     <div class="field-block">
       <div class="field-lbl">Valoración</div>
       <div style="display:flex;gap:8px;margin-top:6px">
@@ -839,6 +825,8 @@ td{padding:13px 16px;font-size:12px}
         <button type="button" onclick="setAptoArchivado(null)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--glass);color:var(--muted2);font-family:var(--font);font-size:11px;cursor:pointer">—</button>
       </div>
     </div>
+
+    <!-- Notas y comentarios -->
     <div class="field-block">
       <div class="field-lbl">Notas internas</div>
       <textarea class="modal-textarea" id="ma-notas" placeholder="Notas del proceso..." style="font-size:12px;min-height:60px"></textarea>
@@ -847,17 +835,20 @@ td{padding:13px 16px;font-size:12px}
       <div class="field-lbl">Comentarios</div>
       <textarea class="modal-textarea" id="ma-comentarios" placeholder="Fuente, contexto, observaciones..." style="font-size:12px;min-height:60px"></textarea>
     </div>
-    <button class="reinvitar-btn" onclick="guardarArchivado()" style="margin-bottom:16px">💾 Guardar cambios</button>
+    <button class="save-btn" style="background:rgba(255,255,255,.07);color:var(--muted);box-shadow:none;border:1px solid var(--border2);margin-bottom:16px" onclick="guardarArchivado()">Guardar cambios</button>
+
     <hr class="divider">
+
+    <!-- Acciones -->
     <div class="field-block">
       <div class="field-lbl">Vacante para recuperar / contratar</div>
       <select class="modal-select" id="ma-vacante-recuperar" style="margin-top:0">
         <option value="">Sin vacante asignada</option>
       </select>
     </div>
-    <div style="display:flex;gap:8px;margin-top:8px">
+    <div style="display:flex;gap:8px;margin-top:4px">
       <button class="save-btn" style="flex:1" onclick="recuperarCandidato()">↩ Recuperar al proceso</button>
-      <button class="save-btn" style="flex:1;background:linear-gradient(135deg,rgba(74,200,130,.9),rgba(40,160,100,.8))" onclick="contratarDesdeArchivo()">✓ Contratar</button>
+      <button class="save-btn" style="flex:1;background:linear-gradient(135deg,rgba(74,200,130,.8),rgba(74,200,130,.6))" onclick="contratarDesdeArchivo()">✓ Contratar</button>
     </div>
   </div>
 </div>
@@ -1266,7 +1257,12 @@ function renderArchivo(list){
       <td>${c.vacantes?`<span class="vac-tag">${c.vacantes.titulo}</span>`:'<span style="color:var(--muted2);font-size:11px">—</span>'}</td>
       <td class="td-date">${fmt(c.updated_at||c.created_at)}</td>
       <td onclick="event.stopPropagation()">${aptoBtn}</td>
-      <td onclick="event.stopPropagation()"><button class="btn btn-ghost" style="font-size:10px;padding:5px 10px" onclick="abrirArchivado('${c.id}')">Ver</button></td>
+      <td onclick="event.stopPropagation()" style="white-space:nowrap">
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-ghost" style="font-size:10px;padding:5px 10px" onclick="accionRapidaArchivoRecuperar('${c.id}')">↩ Recuperar</button>
+          <button class="btn btn-ghost" style="font-size:10px;padding:5px 10px;color:var(--green);border-color:rgba(74,200,130,.25)" onclick="accionRapidaArchivoContratar('${c.id}')">✓ Contratar</button>
+        </div>
+      </td>
     </tr>`;
   }).join('');
 }
@@ -1680,7 +1676,6 @@ async function abrirCandidato(id){
   document.getElementById('m-tel').value=c.telefono||'';
   document.getElementById('m-estado').value=c.estado;
   document.getElementById('m-notas').value=c.notas_internas||'';
-  document.getElementById('m-comentarios').value=c.comentarios||'';
 
   // Link de registro
   const linkBox=document.getElementById('m-link-registro-box');
@@ -1857,12 +1852,11 @@ async function guardar(){
   if(!actual)return;
   const nuevoEstado=document.getElementById('m-estado').value;
   const notas=document.getElementById('m-notas').value;
-  const comentarios=document.getElementById('m-comentarios').value.trim()||null;
   const anterior=actual.estado;
   const nombre=document.getElementById('m-nombre-edit').value.trim()||actual.nombre;
-  const email=document.getElementById('m-email').value.trim()||null;
+  const email=document.getElementById('m-email').value.trim()||actual.email;
   const telefono=document.getElementById('m-tel').value.trim()||null;
-  const{error}=await db.from('candidatos').update({nombre,email,telefono,estado:nuevoEstado,notas_internas:notas,comentarios,updated_at:new Date().toISOString()}).eq('id',actual.id);
+  const{error}=await db.from('candidatos').update({nombre,email,telefono,estado:nuevoEstado,notas_internas:notas,updated_at:new Date().toISOString()}).eq('id',actual.id);
   if(!error)document.getElementById('m-nombre').textContent=nombre;
   if(error){toast_msg('Error al guardar');return}
   if(nuevoEstado!==anterior){
@@ -1887,30 +1881,29 @@ async function crearCandidato(){
   const tel=document.getElementById('n-tel').value.trim();
   const vac=document.getElementById('n-vacante').value||null;
   const cat=document.getElementById('n-categoria').value||null;
-  const comentarios=document.getElementById('n-comentarios').value.trim()||null;
   const modoArchivo=document.getElementById('n-archivo-mode').value==='1';
   if(!nombre){toast_msg('El nombre es obligatorio');return}
   const token=crypto.randomUUID();
   const expires=new Date(Date.now() + 30*24*60*60*1000).toISOString();
   const estado=modoArchivo?'descartado':'preseleccionado';
-  const payload={nombre,email:email||null,telefono:tel||null,vacante_id:vac,categoria_id:cat,estado,magic_token:token,magic_token_expires_at:expires};
-  if(comentarios)payload.notas_internas=comentarios;
-  if(modoArchivo&&_aptoNuevoVal!==null)payload.apto_archivo=_aptoNuevoVal;
-  const{data:nuevo,error}=await db.from('candidatos').insert(payload).select().single();
-  if(error){toast_msg(error.message.includes('unique')?'Este email ya existe':'Error al crear candidato: '+error.message);return}
-  // Reset form
-  ['n-nombre','n-email','n-tel','n-comentarios'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
-  document.getElementById('n-categoria').value='';
-  document.getElementById('n-vacante').value='';
-  _aptoNuevoVal=null;
+  const{data:nuevo,error}=await db.from('candidatos').insert({nombre,email:email||null,telefono:tel||null,vacante_id:vac,categoria_id:cat,estado,magic_token:token,magic_token_expires_at:expires}).select().single();
+  if(error){toast_msg(error.message.includes('unique')?'Este email ya existe':'Error al crear candidato');return}
   if(modoArchivo){
     toast_msg('Candidato añadido al archivo');
     closeModal('modal-nuevo');
+    ['n-nombre','n-email','n-tel'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('n-categoria').value='';
+    document.getElementById('n-vacante').value='';
+    document.getElementById('n-archivo-mode').value='';
     await loadCandidatos();
     await loadArchivo();
   } else {
     toast_msg('Candidato creado — copia su enlace de acceso desde la ficha');
     closeModal('modal-nuevo');
+    ['n-nombre','n-email','n-tel'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('n-categoria').value='';
+    document.getElementById('n-vacante').value='';
+    document.getElementById('n-archivo-mode').value='';
     await loadCandidatos();
   }
 }
@@ -2040,10 +2033,10 @@ function _renderAptoArchivado(){
   if(!si||!no)return;
   si.style.opacity=_aptoArchivadoVal===true?'1':'.4';
   si.style.borderColor=_aptoArchivadoVal===true?'rgba(74,200,130,.7)':'rgba(74,200,130,.25)';
-  si.style.background=_aptoArchivadoVal===true?'rgba(74,200,130,.2)':'rgba(74,200,130,.08)';
+  si.style.background=_aptoArchivadoVal===true?'rgba(74,200,130,.22)':'rgba(74,200,130,.08)';
   no.style.opacity=_aptoArchivadoVal===false?'1':'.4';
   no.style.borderColor=_aptoArchivadoVal===false?'rgba(255,82,82,.6)':'rgba(255,82,82,.2)';
-  no.style.background=_aptoArchivadoVal===false?'rgba(255,82,82,.15)':'rgba(255,82,82,.06)';
+  no.style.background=_aptoArchivadoVal===false?'rgba(255,82,82,.18)':'rgba(255,82,82,.06)';
 }
 
 function setAptoArchivado(val){
@@ -2075,10 +2068,7 @@ async function guardarArchivado(){
   if(!actualArchivado)return;
   const notas=document.getElementById('ma-notas').value.trim()||null;
   const comentarios=document.getElementById('ma-comentarios').value.trim()||null;
-  const{error}=await db.from('candidatos').update({
-    notas_internas:notas,comentarios,apto_archivo:_aptoArchivadoVal,
-    updated_at:new Date().toISOString()
-  }).eq('id',actualArchivado.id);
+  const{error}=await db.from('candidatos').update({notas_internas:notas,comentarios,apto_archivo:_aptoArchivadoVal,updated_at:new Date().toISOString()}).eq('id',actualArchivado.id);
   if(error){toast_msg('Error al guardar');return}
   actualArchivado={...actualArchivado,notas_internas:notas,comentarios,apto_archivo:_aptoArchivadoVal};
   archivados=archivados.map(c=>c.id===actualArchivado.id?actualArchivado:c);
@@ -2090,15 +2080,10 @@ async function contratarDesdeArchivo(){
   if(!actualArchivado)return;
   const vacId=document.getElementById('ma-vacante-recuperar').value||null;
   if(!confirm(`¿Marcar a ${actualArchivado.nombre} como contratado?`))return;
-  const{error}=await db.from('candidatos').update({
-    estado:'contratado',vacante_id:vacId,updated_at:new Date().toISOString()
-  }).eq('id',actualArchivado.id);
+  const{error}=await db.from('candidatos').update({estado:'contratado',vacante_id:vacId,updated_at:new Date().toISOString()}).eq('id',actualArchivado.id);
   if(error){toast_msg('Error al contratar');return}
-  await db.from('historial_estados').insert({
-    candidato_id:actualArchivado.id,estado_anterior:'descartado',
-    estado_nuevo:'contratado',cambiado_por:'Lucía'
-  });
-  if(vacId)await db.from('vacantes').update({estado:'cerrada'}).eq('id',vacId);
+  await db.from('historial_estados').insert({candidato_id:actualArchivado.id,estado_anterior:'descartado',estado_nuevo:'contratado',cambiado_por:'Lucía'});
+  if(vacId){await db.from('vacantes').update({estado:'cerrada'}).eq('id',vacId);}
   toast_msg('¡Contratado! — vacante cerrada automáticamente');
   closeModal('modal-archivado');
   actualArchivado=null;
@@ -2246,6 +2231,7 @@ async function crearCategoria(){
   const nombre=document.getElementById('nueva-cat-nombre').value.trim();
   const prefijo=document.getElementById('nueva-cat-prefijo').value.trim().toUpperCase();
   if(!nombre||!prefijo){toast_msg('Nombre y prefijo son obligatorios');return}
+  if(categorias===CATEGORIAS_FALLBACK||categorias[0]?.id?.startsWith('cat-')){toast_msg('La tabla de categorías aún no existe');return;}
   const {error}=await db.from('categorias_vacantes').insert({nombre,prefijo});
   if(error){toast_msg(error.message.includes('unique')?'Ese nombre o prefijo ya existe':'Error al crear categoría');return}
   toast_msg('Categoría creada');
@@ -2255,7 +2241,7 @@ async function crearCategoria(){
 }
 
 async function eliminarCategoria(id,nombre){
-  if(id.startsWith('cat-')){toast_msg('No se puede eliminar esta categoría de sistema');return}
+  if(categorias===CATEGORIAS_FALLBACK||id.startsWith('cat-')){toast_msg('No se puede modificar con la configuración actual');return}
   const {data}=await db.from('vacantes').select('id').eq('categoria_id',id).limit(1);
   if(data&&data.length>0){toast_msg(`No se puede eliminar "${nombre}" — tiene vacantes asignadas`);return}
   if(!confirm(`¿Eliminar la categoría "${nombre}"?`))return;
@@ -2326,31 +2312,42 @@ async function toggleApto(id,valor){
   toast_msg(valor===true?'Marcado como Apto':valor===false?'Marcado como No apto':'Valoración eliminada');
 }
 
-let _aptoNuevoVal=null;
-function setAptoNuevo(val){
-  _aptoNuevoVal=val;
-  const si=document.getElementById('n-apto-si');
-  const no=document.getElementById('n-apto-no');
-  if(si)si.style.opacity=val===true?'1':'.45';
-  if(no)no.style.opacity=val===false?'1':'.45';
-}
-
 function openNuevoCandidatoArchivo(){
-  _aptoNuevoVal=null;
+  // Reutilizamos el modal-nuevo pero configurado para ir directo a descartado
   document.getElementById('n-archivo-mode').value='1';
   document.getElementById('modal-nuevo-title').textContent='Añadir al archivo';
-  document.getElementById('n-apto-field').style.display='block';
-  const si=document.getElementById('n-apto-si');const no=document.getElementById('n-apto-no');
-  if(si)si.style.opacity='1';if(no)no.style.opacity='1';
   document.getElementById('modal-nuevo').classList.add('open');
 }
 
 function openNuevoCandidato(){
-  _aptoNuevoVal=null;
   document.getElementById('n-archivo-mode').value='';
   document.getElementById('modal-nuevo-title').textContent='Nuevo candidato';
-  document.getElementById('n-apto-field').style.display='none';
   document.getElementById('modal-nuevo').classList.add('open');
+}
+
+async function accionRapidaArchivoRecuperar(id){
+  const c=archivados.find(x=>x.id===id);
+  if(!c)return;
+  if(!confirm(`¿Recuperar a ${c.nombre} al proceso activo?`))return;
+  const{error}=await db.from('candidatos').update({estado:'preseleccionado',updated_at:new Date().toISOString()}).eq('id',id);
+  if(error){toast_msg('Error al recuperar');return}
+  await db.from('historial_estados').insert({candidato_id:id,estado_anterior:'descartado',estado_nuevo:'preseleccionado',cambiado_por:'Lucía'});
+  toast_msg('Candidato recuperado al proceso');
+  await loadCandidatos();
+  await loadArchivo();
+}
+
+async function accionRapidaArchivoContratar(id){
+  const c=archivados.find(x=>x.id===id);
+  if(!c)return;
+  if(!confirm(`¿Contratar a ${c.nombre}?`))return;
+  const{error}=await db.from('candidatos').update({estado:'contratado',updated_at:new Date().toISOString()}).eq('id',id);
+  if(error){toast_msg('Error al contratar');return}
+  await db.from('historial_estados').insert({candidato_id:id,estado_anterior:'descartado',estado_nuevo:'contratado',cambiado_por:'Lucía'});
+  if(c.vacante_id)await db.from('vacantes').update({estado:'cerrada'}).eq('id',c.vacante_id);
+  toast_msg('¡Contratado!');
+  await loadCandidatos();
+  await loadArchivo();
 }
 
 function fmt(iso){
